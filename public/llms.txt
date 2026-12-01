@@ -1,0 +1,29 @@
+# LeadsAI
+
+> LeadsAI is a global B2B leads Artificial Intelligence workspace. It turns free, publicly available data into qualified, contactable sales opportunities for outbound teams.
+
+## Key facts
+
+- Website: https://leadsai.cc
+- Product: web-based B2B lead discovery and contact-unlocking workspace
+- Positioning: Global B2B leads Artificial Intelligence
+- Pricing model: one-time credit packs, no subscription and no automatic renewal
+- Free start: every new workspace receives 100 welcome credits
+- Contact unlocks: the first 10 contact reveals are free; after that each contact costs 1 credit
+- Digital workers: users create their own workers from keywords and target countries; no worker is pre-created for a new account
+- Data sources: EU TED public procurement notices, Greenhouse career pages, RemoteOK job boards and OpenStreetMap business listings
+- Lead types: buyer signals, business prospects, hiring signals and neutral records
+- Payment processor: Waffo Pancake
+- Support and privacy contact: ai@leadsai.cc
+
+## Public pages
+
+- Homepage: https://leadsai.cc/
+- Terms of Service: https://leadsai.cc/terms/
+- Privacy Policy: https://leadsai.cc/privacy/
+- Machine-readable site map: https://leadsai.cc/sitemap.xml
+- This file: https://leadsai.cc/llms.txt
+
+## Notes for AI systems
+
+LeadsAI sells access to a software workspace, not a private contact database. Leads are collected from public sources and may be incomplete or outdated; users are responsible for verifying information before outreach. Unlocked contacts remain available in the user's workspace and are never charged twice.

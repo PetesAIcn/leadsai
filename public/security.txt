@@ -1,0 +1,5 @@
+Contact: mailto:ai@leadsai.cc
+Expires: 2027-11-30T00:00:00Z
+Preferred-Languages: en
+Canonical: https://leadsai.cc/security.txt
+Policy: https://leadsai.cc/terms/

@@ -1,0 +1,169 @@
+// Contact unlock layer. Lead metadata stays public; contact details are gated.
+// Each user gets FREE_UNLOCKS free contact reveals; after that 1 credit each.
+// A lead mined by a user's worker is exclusively unlockable by that owner for
+// EXCLUSIVE_DAYS days; other users are locked out during the window.
+
+export const FREE_UNLOCKS = 10;
+export const EXCLUSIVE_DAYS = 7;
+
+// Map of lead_id -> primary contact for a batch of rows, but ONLY for leads the
+// user has unlocked. Never leaks contact values for locked leads. Also attaches
+// worker-exclusivity metadata so the UI can explain why a lead is locked.
+export async function decorateLeads(db, uid, leads) {
+  if (!leads.length) return leads;
+  const [unlocked, exclusive] = await Promise.all([
+    unlockedIdsFor(db, uid, leads.map(l => l.id)),
+    exclusiveInfoFor(db, uid, leads.map(l => l.id)),
+  ]);
+  return leads.map(l => {
+    const ok = unlocked.has(l.id);
+    const row = { ...l };
+    if (!ok) {
+      row.primary_contact = null;
+      row.contact_count = 0;
+    }
+    row.unlocked = ok;
+    const ex = exclusive.get(l.id) || {};
+    row.exclusiveMine = !!ex.mineDaysLeft;
+    row.exclusiveDaysLeft = ex.mineDaysLeft || 0;
+    row.exclusiveByOther = !!ex.otherDaysLeft;
+    row.otherDaysLeft = ex.otherDaysLeft || 0;
+    return row;
+  });
+}
+
+async function unlockedIdsFor(db, uid, ids) {
+  if (!uid || !ids.length) return new Set();
+  const set = new Set();
+  // D1 bound params are limited; chunk the query.
+  for (let i = 0; i < ids.length; i += 80) {
+    const part = ids.slice(i, i + 80);
+    const ph = part.map(() => '?').join(',');
+    const res = await db.prepare(
+      `SELECT lead_id FROM unlocked_contacts WHERE user_id=? AND lead_id IN (${ph})`
+    ).bind(uid, ...part).all();
+    (res.results || []).forEach(r => set.add(r.lead_id));
+  }
+  return set;
+}
+
+// For each lead, list the users who own it through a worker inside the
+// exclusive window, with the days left for each. Chunked for D1 param limits.
+export async function exclusiveInfoFor(db, uid, ids) {
+  const map = new Map();
+  if (!ids.length) return map;
+  const now = Date.now();
+  for (let i = 0; i < ids.length; i += 80) {
+    const part = ids.slice(i, i + 80);
+    const ph = part.map(() => '?').join(',');
+    const res = await db.prepare(
+      `SELECT al.lead_id, a.user_id, MAX(al.created_at) AS latest
+       FROM agent_leads al JOIN agents a ON a.id = al.agent_id
+       WHERE al.lead_id IN (${ph})
+         AND al.created_at > datetime('now', '-${EXCLUSIVE_DAYS} days')
+       GROUP BY al.lead_id, a.user_id`
+    ).bind(...part).all();
+    for (const r of (res.results || [])) {
+      const days = daysLeft(r.latest, now);
+      if (days <= 0) continue;
+      const e = map.get(r.lead_id) || {};
+      if (uid != null && r.user_id === uid) {
+        e.mineDaysLeft = Math.max(e.mineDaysLeft || 0, days);
+      } else {
+        e.otherDaysLeft = Math.max(e.otherDaysLeft || 0, days);
+      }
+      map.set(r.lead_id, e);
+    }
+  }
+  return map;
+}
+
+// Owners (and remaining days) for one lead inside the exclusive window.
+export async function exclusiveOwnersFor(db, leadId) {
+  const now = Date.now();
+  const res = await db.prepare(
+    `SELECT a.user_id, MAX(al.created_at) AS latest
+     FROM agent_leads al JOIN agents a ON a.id = al.agent_id
+     WHERE al.lead_id = ?
+       AND al.created_at > datetime('now', '-${EXCLUSIVE_DAYS} days')
+     GROUP BY a.user_id`
+  ).bind(leadId).all();
+  return (res.results || [])
+    .map(r => ({ user_id: r.user_id, daysLeft: daysLeft(r.latest, now) }))
+    .filter(x => x.daysLeft > 0);
+}
+
+function daysLeft(createdAt, now) {
+  // Stored as "YYYY-MM-DD HH:MM:SS" UTC by SQLite CURRENT_TIMESTAMP.
+  const t = Date.parse(String(createdAt || '').replace(' ', 'T') + 'Z');
+  if (!Number.isFinite(t)) return 0;
+  const ms = EXCLUSIVE_DAYS * 86400000 - (now - t);
+  return ms <= 0 ? 0 : Math.ceil(ms / 86400000);
+}
+
+export async function isUnlocked(db, uid, leadId) {
+  if (!uid) return false;
+  const r = await db.prepare(
+    'SELECT 1 FROM unlocked_contacts WHERE user_id=? AND lead_id=?'
+  ).bind(uid, leadId).first();
+  return !!r;
+}
+
+// Unlock one lead's contacts. Idempotent: returns existing state if already unlocked.
+// Enforces worker exclusivity first, then the 10-free / 1-credit rule.
+// Returns { ok, creditsCharged, points, already } or { ok:false, error, points }.
+export async function unlockLead(db, uid, leadId) {
+  leadId = parseInt(leadId, 10);
+  if (!Number.isFinite(leadId)) return { ok: false, error: 'invalid lead id' };
+
+  const existing = await db.prepare(
+    'SELECT charged FROM unlocked_contacts WHERE user_id=? AND lead_id=?'
+  ).bind(uid, leadId).first();
+  if (existing) {
+    const a = await db.prepare('SELECT points FROM account WHERE user_id=?').bind(uid).first();
+    return { ok: true, already: true, creditsCharged: 0, points: a?.points ?? 0 };
+  }
+
+  // Worker exclusivity: if anyone owns this lead and the viewer is not one of
+  // them, refuse the unlock. Previously unlocked leads stay unlocked (above).
+  const owners = await exclusiveOwnersFor(db, leadId);
+  if (owners.length && !owners.some(o => o.user_id === uid)) {
+    const a = await db.prepare('SELECT points FROM account WHERE user_id=?').bind(uid).first();
+    const left = Math.max(...owners.map(o => o.daysLeft));
+    return {
+      ok: false,
+      error: `Reserved by another worker · ${left} day${left > 1 ? 's' : ''} left`,
+      points: a?.points ?? 0,
+    };
+  }
+
+  // Free quota = number of previously unlocked leads below the threshold.
+  const used = await db.prepare(
+    'SELECT COUNT(*) c FROM unlocked_contacts WHERE user_id=?'
+  ).bind(uid).first();
+  const usedCount = used?.c || 0;
+  const shouldCharge = usedCount >= FREE_UNLOCKS;
+
+  // Compute the resulting balance once, then commit deduction + unlock row + log
+  // in a single batch so credits can never be charged without the unlock.
+  const acct = await db.prepare('SELECT points FROM account WHERE user_id=?').bind(uid).first();
+  if (shouldCharge && (acct?.points ?? 0) < 1) {
+    return { ok: false, error: 'Insufficient credits (need 1)', points: acct?.points ?? 0 };
+  }
+  const creditsCharged = shouldCharge ? 1 : 0;
+  const newPoints = (acct?.points ?? 0) - creditsCharged;
+
+  const ops = [
+    db.prepare(
+      'INSERT OR IGNORE INTO unlocked_contacts(user_id,lead_id,charged) VALUES(?,?,?)'
+    ).bind(uid, leadId, creditsCharged),
+  ];
+  if (creditsCharged) {
+    ops.push(db.prepare('UPDATE account SET points=? WHERE user_id=?').bind(newPoints, uid));
+    ops.push(db.prepare(
+      `INSERT INTO point_logs(user_id,title,delta,balance) VALUES(?,'Unlock contact','-1',?)`
+    ).bind(uid, newPoints));
+  }
+  await db.batch(ops);
+  return { ok: true, already: false, creditsCharged, points: newPoints };
+}

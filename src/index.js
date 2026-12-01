@@ -1,0 +1,470 @@
+// LeadsAI Worker — English edition of the ykd lead engine, fully on Cloudflare free tier.
+// GET  /api/health, /api/stats, /api/leads, /api/leads/:id, /api/agents, /api/sources
+// POST /api/scan?source=ted|greenhouse|remoteok|ashby
+// POST /api/agents/:id/mine
+// Cron: one dedicated source per trigger (see wrangler.toml).
+
+import { jsonResponse, sourceForCron, SOURCES, today } from './utils.js';
+import {
+  saveLeads, listLeads, getLead, stats, setSetting, getSetting,
+} from './db.js';
+import {
+  createUser, findUserByEmail, findUserById,
+  getAccount, chargeCredits, applyWebhookTopUp,
+  listAgents, createAgent, fireAgent, mineLeads,
+} from './db_auth.js';
+import {
+  normalizeEmail, validEmail, hashPassword, verifyPassword,
+  signToken, userFromRequest,
+} from './auth.js';
+import { decorateLeads, isUnlocked, unlockLead, FREE_UNLOCKS, EXCLUSIVE_DAYS } from './db_unlock.js';
+import { sendVerifyCode, mailConfigured } from './email.js';
+import { issueCode, verifyCode } from './db_email_code.js';
+import { verifyTurnstile } from './turnstile.js';
+import { createCheckoutSession, verifyWebhook } from './waffo.js';
+import { grabTed } from './sources/ted.js';
+import { grabGreenhouse } from './sources/greenhouse.js';
+import { grabRemoteOk } from './sources/remoteok.js';
+import { grabAshby } from './sources/ashby.js';
+
+async function runSource(env, source, limit, keyword = '') {
+  let result;
+  switch (source) {
+    case 'ted': result = await grabTed({ limit, keyword: keyword || '' }); break;
+    case 'greenhouse': result = await grabGreenhouse({ limit }); break;
+    case 'remoteok': result = await grabRemoteOk({ limit }); break;
+    case 'ashby': result = await grabAshby({ limit }); break;
+    default: throw new Error('unknown source: ' + source);
+  }
+  const saved = await saveLeads(env.DB, result.leads || []);
+  const record = {
+    at: new Date().toISOString(),
+    date: today(),
+    source,
+    raw: result.raw ?? (result.leads || []).length,
+    fetched: (result.leads || []).length,
+    added: saved.added,
+    contacts: saved.contacts,
+    note: result.note || '',
+  };
+  await setSetting(env.DB, `last_run_${source}`, JSON.stringify(record));
+  return record;
+}
+
+async function sourceStatus(db) {
+  const out = [];
+  for (const s of SOURCES) {
+    let last = null;
+    try {
+      const raw = await getSetting(db, `last_run_${s}`);
+      if (raw) last = JSON.parse(raw);
+    } catch { /* ignore */ }
+    out.push({ source: s, last });
+  }
+  return out;
+}
+
+async function handleApi(request, env, url) {
+  const path = url.pathname;
+  const method = request.method.toUpperCase();
+
+  // ---- Email auth (AUTH_V1 + email verification) ---------------------------
+  // Public: POST /api/auth/send-code, /api/auth/register, /api/auth/login
+  // Authed: GET  /api/auth/me, POST /api/auth/logout
+
+  // Step 1: send a 6-digit verification code to the email.
+  if (path === '/api/auth/send-code' && method === 'POST') {
+    if (!mailConfigured(env)) {
+      return jsonResponse({ error: 'Email verification is not configured yet' }, 503);
+    }
+    let body = {};
+    try { body = await request.json(); } catch { /* empty */ }
+    const email = normalizeEmail(body.email);
+    if (!validEmail(email)) return jsonResponse({ error: 'valid email is required' }, 400);
+    const botCheck = await verifyTurnstile(
+      env,
+      body.cfTurnstile,
+      request.headers.get('CF-Connecting-IP') || ''
+    );
+    if (!botCheck.ok) return jsonResponse({ error: botCheck.error }, 400);
+    if (await findUserByEmail(env.DB, email)) {
+      return jsonResponse({ error: 'an account with this email already exists' }, 409);
+    }
+    const issued = await issueCode(env.DB, env, email);
+    if (!issued.ok) return jsonResponse({ error: issued.error }, 429);
+    const sent = await sendVerifyCode(env, email, issued.code, Math.ceil(issued.expiresIn / 60));
+    if (!sent.ok) return jsonResponse({ error: 'Failed to send email: ' + sent.error }, 502);
+    return jsonResponse({ ok: true, expiresIn: issued.expiresIn });
+  }
+
+  // Step 2: verify the code and create the account.
+  if (path === '/api/auth/register' && method === 'POST') {
+    let body = {};
+    try { body = await request.json(); } catch { /* empty */ }
+    const email = normalizeEmail(body.email);
+    const password = String(body.password || '');
+    if (!validEmail(email)) return jsonResponse({ error: 'valid email is required' }, 400);
+    if (password.length < 8) return jsonResponse({ error: 'password must be at least 8 characters' }, 400);
+    const code = String(body.code || '').trim();
+    if (!/^\d{6}$/.test(code)) {
+      return jsonResponse({ error: 'A 6-digit verification code is required' }, 400);
+    }
+    const botCheck = await verifyTurnstile(
+      env,
+      body.cfTurnstile,
+      request.headers.get('CF-Connecting-IP') || ''
+    );
+    if (!botCheck.ok) return jsonResponse({ error: botCheck.error }, 400);
+    if (await findUserByEmail(env.DB, email)) {
+      return jsonResponse({ error: 'an account with this email already exists' }, 409);
+    }
+    const checked = await verifyCode(env.DB, env, email, code);
+    if (!checked.ok) return jsonResponse({ error: checked.error }, 400);
+    try {
+      const user = await createUser(env.DB, { email, password, name: body.name });
+      const token = await signToken(env, user);
+      return jsonResponse({
+        ok: true, token,
+        user: { id: user.id, email: user.email },
+        account: await getAccount(env.DB, user.id),
+      }, 201);
+    } catch (e) {
+      return jsonResponse({ error: String(e?.message || e).slice(0, 200) }, 400);
+    }
+  }
+
+  if (path === '/api/auth/login' && method === 'POST') {
+    let body = {};
+    try { body = await request.json(); } catch { /* empty */ }
+    const email = normalizeEmail(body.email);
+    const password = String(body.password || '');
+    const user = await findUserByEmail(env.DB, email);
+    if (!user || user.pwd_hash === '!disabled!') {
+      return jsonResponse({ error: 'invalid email or password' }, 401);
+    }
+    if (!(await verifyPassword(password, user.salt, user.pwd_hash))) {
+      return jsonResponse({ error: 'invalid email or password' }, 401);
+    }
+    const token = await signToken(env, user);
+    return jsonResponse({
+      ok: true, token,
+      user: { id: user.id, email: user.email, name: user.name },
+      account: await getAccount(env.DB, user.id),
+    });
+  }
+
+  if (path === '/api/auth/me' && method === 'GET') {
+    const user = await userFromRequest(request, env);
+    if (!user) return jsonResponse({ error: 'not authenticated' }, 401);
+    return jsonResponse({
+      user: { id: user.id, email: user.email, name: user.name },
+      account: await getAccount(env.DB, user.id),
+    });
+  }
+
+  if (path === '/api/auth/logout' && method === 'POST') {
+    // Stateless token: client simply drops it. Kept for API symmetry.
+    return jsonResponse({ ok: true });
+  }
+
+  // Waffo payment webhook — must read the RAW body for signature verification.
+  if (path === '/api/webhook/waffo' && method === 'POST') {
+    try {
+      const event = await verifyWebhook(env, request);
+      if (event.eventType !== 'order.completed') {
+        return jsonResponse({ ok: true, ignored: event.eventType });
+      }
+      const d = event.data || {};
+      // Credits may arrive in metadata (direct or nested) — fall back to productId mapping.
+      let credits = parseInt(
+        d.credits ?? d.orderMetadata?.credits ?? d.metadata?.credits, 10
+      ) || 0;
+      if (!credits) {
+        const pid = String(d.productId || d.orderProductId || '');
+        const map = {
+          [env.WAFFO_PRODUCT_STARTER]: 100,
+          [env.WAFFO_PRODUCT_GROWTH]: 400,
+          [env.WAFFO_PRODUCT_SCALE]: 800,
+        };
+        credits = map[pid] || 0;
+      }
+      credits = Math.max(1, credits);
+      if (!credits) return jsonResponse({ error: 'no credits in event' }, 400);
+      const eventId = String(event.eventId || event.id || d.paymentId || '');
+      const key = event.eventType + ':' + eventId;
+      // Buyer email flows from checkout metadata → webhook, so credits land on
+      // the right user account. Vendors vary on where they expose it.
+      const buyerEmail = normalizeEmail(
+        d.email || d.customerEmail || d.buyerEmail ||
+        d.orderMetadata?.email || d.metadata?.email ||
+        d.customer?.email || d.buyer?.email
+      );
+      const r = await applyWebhookTopUp(env.DB, {
+        eventKey: key, eventType: event.eventType, eventId, credits,
+        email: buyerEmail,
+      });
+      return jsonResponse({ ok: true, credited: r.credited, points: r.points });
+    } catch (e) {
+      return jsonResponse({ error: String(e?.message || e).slice(0, 200) }, 400);
+    }
+  }
+
+  if (path === '/api/health') {
+    return jsonResponse({ ok: true, app: env.APP_NAME || 'LeadsAI', date: today() });
+  }
+
+  if (path === '/api/stats' && method === 'GET') {
+    return jsonResponse(await stats(env.DB));
+  }
+
+  if (path === '/api/sources' && method === 'GET') {
+    return jsonResponse({ sources: await sourceStatus(env.DB) });
+  }
+
+  if (path === '/api/leads' && method === 'GET') {
+    const user = await userFromRequest(request, env);
+    // Optional worker filter. Only the worker's owner may view its mined list.
+    const agentIdRaw = url.searchParams.get('agentId');
+    let agentId = 0;
+    let agent = null;
+    if (agentIdRaw && /^\d+$/.test(agentIdRaw)) {
+      agentId = parseInt(agentIdRaw, 10);
+      if (!user) return jsonResponse({ error: 'not authenticated' }, 401);
+      agent = await env.DB.prepare(
+        'SELECT id, name, user_id FROM agents WHERE id=?'
+      ).bind(agentId).first();
+      if (!agent || agent.user_id !== user.id) {
+        return jsonResponse({ error: 'worker not found' }, 404);
+      }
+    }
+    const result = await listLeads(env.DB, {
+      q: url.searchParams.get('q') || '',
+      country: url.searchParams.get('country') || '',
+      classification: url.searchParams.get('classification') || '',
+      agentId,
+      limit: url.searchParams.get('limit') || env.DEFAULT_LIMIT || '40',
+      offset: url.searchParams.get('offset') || '0',
+    });
+    const rows = await decorateLeads(env.DB, user?.id || null, result.rows);
+    return jsonResponse({
+      leads: rows,
+      count: rows.length,
+      total: result.total,
+      limit: result.limit,
+      offset: result.offset,
+      freeUnlocks: FREE_UNLOCKS,
+      exclusiveDays: EXCLUSIVE_DAYS,
+      agentFilter: agent ? { id: agent.id, name: agent.name } : null,
+    });
+  }
+
+  // Unlock a lead's contacts (10 free, then 1 credit each). Must be logged in.
+  const unlockMatch = path.match(/^\/api\/leads\/(\d+)\/unlock$/);
+  if (unlockMatch && method === 'POST') {
+    const user = await userFromRequest(request, env);
+    if (!user) return jsonResponse({ error: 'not authenticated' }, 401);
+    const r = await unlockLead(env.DB, user.id, parseInt(unlockMatch[1], 10));
+    return jsonResponse(r);
+  }
+
+  if (path.startsWith('/api/leads/') && method === 'GET') {
+    const id = parseInt(path.split('/')[3], 10);
+    if (!Number.isFinite(id)) return jsonResponse({ error: 'invalid id' }, 400);
+    const user = await userFromRequest(request, env);
+    const lead = await getLead(env.DB, id);
+    if (!lead) return jsonResponse({ error: 'not found' }, 404);
+    const uid = user?.id || null;
+    const ok = await isUnlocked(env.DB, uid, id);
+    const { exclusiveInfoFor } = await import('./db_unlock.js');
+    const exMap = await exclusiveInfoFor(env.DB, uid, [id]);
+    const ex = exMap.get(id) || {};
+    const base = {
+      ...lead,
+      unlocked: ok,
+      exclusiveMine: !!ex.mineDaysLeft,
+      exclusiveDaysLeft: ex.mineDaysLeft || 0,
+      exclusiveByOther: !!ex.otherDaysLeft,
+      otherDaysLeft: ex.otherDaysLeft || 0,
+    };
+    if (!ok) return jsonResponse({ ...base, contacts: [], primary_contact: null });
+    return jsonResponse(base);
+  }
+
+  if (path === '/api/account' && method === 'GET') {
+    const user = await userFromRequest(request, env);
+    if (!user) return jsonResponse({ error: 'not authenticated' }, 401);
+    return jsonResponse(await getAccount(env.DB, user.id));
+  }
+
+  // Real checkout: create a Waffo hosted checkout session and return its URL.
+  // Credits are NOT granted here — only the verified webhook grants them.
+  if (path === '/api/checkout' && method === 'POST') {
+    const user = await userFromRequest(request, env);
+    if (!user) return jsonResponse({ error: 'not authenticated' }, 401);
+    let body = {};
+    try { body = await request.json(); } catch { /* empty */ }
+    const plan = String(body.plan || '').slice(0, 40);
+    const credits = Math.max(1, parseInt(body.credits, 10) || 0);
+    if (!plan || !credits) return jsonResponse({ error: 'plan and credits required' }, 400);
+    const envKey = 'WAFFO_PRODUCT_' + plan.toUpperCase();
+    const productId = env[envKey];
+    if (!productId) {
+      return jsonResponse({ error: 'no product configured for plan ' + plan }, 400);
+    }
+    try {
+      const origin = url.origin && /^https:\/\//i.test(url.origin)
+        ? url.origin : '';
+      const session = await createCheckoutSession(env, {
+        productId,
+        currency: env.WAFFO_CURRENCY || 'USD',
+        credits,
+        plan,
+        // Always use the authenticated user's email so webhook credits cannot
+        // be redirected to someone else's account by tampering with the request.
+        email: user.email,
+        successUrl: origin ? origin + '/app/?paid=1' : '',
+      });
+      return jsonResponse({ ok: true, checkoutUrl: session.checkoutUrl,
+        sessionId: session.sessionId, expiresAt: session.expiresAt });
+    } catch (e) {
+      return jsonResponse({ error: String(e?.message || e).slice(0, 200) }, 502);
+    }
+  }
+
+  if (path === '/api/agents' && method === 'GET') {
+    const user = await userFromRequest(request, env);
+    if (!user) return jsonResponse({ error: 'not authenticated' }, 401);
+    return jsonResponse({ agents: await listAgents(env.DB, user.id) });
+  }
+
+  if (path === '/api/agents' && method === 'POST') {
+    const user = await userFromRequest(request, env);
+    if (!user) return jsonResponse({ error: 'not authenticated' }, 401);
+    let body = {};
+    try { body = await request.json(); } catch { /* empty */ }
+    const name = String(body.name || '').trim();
+    if (!name) return jsonResponse({ error: 'name is required' }, 400);
+    let keywords = [], countries = [];
+    try { keywords = (body.keywords || []).slice(0, 12); } catch { keywords = []; }
+    try { countries = (body.countries || []).slice(0, 12); } catch { countries = []; }
+    const charge = await chargeCredits(env.DB, user.id, 10, 'Hire digital worker');
+    if (!charge.ok) {
+      return jsonResponse({ error: 'Insufficient credits (need 10)', points: charge.points }, 402);
+    }
+    const id = await createAgent(env.DB, user.id, name, { keywords, countries });
+    return jsonResponse({ ok: true, id, name, points: charge.points, charged: 10 });
+  }
+
+  const fireMatch = path.match(/^\/api\/agents\/(\d+)$/);
+  if (fireMatch && method === 'DELETE') {
+    const user = await userFromRequest(request, env);
+    if (!user) return jsonResponse({ error: 'not authenticated' }, 401);
+    const id = parseInt(fireMatch[1], 10);
+    if (id === 1) return jsonResponse({ error: 'default worker cannot be removed' }, 400);
+    const ok = await fireAgent(env.DB, user.id, id);
+    if (!ok) return jsonResponse({ error: 'worker not found' }, 404);
+    return jsonResponse({ ok: true });
+  }
+
+  const mineMatch = path.match(/^\/api\/agents\/(\d+)\/mine$/);
+  if (mineMatch && method === 'POST') {
+    const user = await userFromRequest(request, env);
+    if (!user) return jsonResponse({ error: 'not authenticated' }, 401);
+    const charge = await chargeCredits(env.DB, user.id, 10, 'Worker scan');
+    if (!charge.ok) {
+      return jsonResponse({ error: 'Insufficient credits (need 10)', points: charge.points }, 402);
+    }
+    const added = await mineLeads(env.DB, user.id, parseInt(mineMatch[1], 10), 20);
+    if (added < 0) return jsonResponse({ error: 'worker not found' }, 404);
+    return jsonResponse({ added, points: charge.points, charged: 10 });
+  }
+
+  if (path === '/api/scan' && method === 'POST') {
+    if (env.SCAN_TOKEN && url.searchParams.get('token') !== env.SCAN_TOKEN) {
+      return jsonResponse({ error: 'invalid token' }, 401);
+    }
+    const source = url.searchParams.get('source') || 'ted';
+    if (!SOURCES.includes(source)) {
+      return jsonResponse({ error: 'source must be one of ' + SOURCES.join(', ') }, 400);
+    }
+    const limit = Math.min(parseInt(url.searchParams.get('limit') || '100', 10) || 100, 300);
+    const keyword = url.searchParams.get('keyword') || '';
+    const record = await runSource(env, source, limit, keyword);
+    return jsonResponse(record);
+  }
+
+  return jsonResponse({ error: 'not found' }, 404);
+}
+
+const STATIC_ASSET_RE = /\.(?:css|js|png|svg|ico|jpe?g|webp|woff2?|txt|xml)$/i;
+
+function withAssetHeaders(res, pathname) {
+  const h = new Headers(res.headers);
+  // HSTS is normally a Cloudflare zone setting; emit it here too because the
+  // available API token cannot edit Zone Settings.
+  h.set('strict-transport-security', 'max-age=31536000; includeSubDomains');
+  h.set('x-content-type-options', 'nosniff');
+  h.set('referrer-policy', 'strict-origin-when-cross-origin');
+  h.set('permissions-policy', 'camera=(), microphone=(), geolocation=()');
+  h.set('x-frame-options', 'SAMEORIGIN');
+
+  const ct = String(h.get('content-type') || '').toLowerCase();
+  if (ct.includes('text/html')) {
+    // Do not let the edge keep an old HTML copy: the API token cannot purge cache.
+    h.set('cache-control', 'no-store');
+    if (pathname.startsWith('/app/')) h.set('x-robots-tag', 'noindex, nofollow');
+  } else if (pathname === '/ads.js') {
+    // Ad codes change without a filename hash; never pin this file at the edge.
+    h.set('cache-control', 'public, max-age=0, must-revalidate');
+  } else if (STATIC_ASSET_RE.test(pathname)) {
+    h.set('cache-control', 'public, max-age=31536000, immutable');
+  } else {
+    h.set('cache-control', 'public, max-age=3600');
+  }
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
+}
+
+export default {
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+    const proto = request.headers.get('X-Forwarded-Proto') || url.protocol.replace(':', '');
+
+    // Canonical redirects. Cloudflare's "Always Use HTTPS" could not be enabled
+    // with the current API token, so handle it at the Worker layer.
+    if (proto === 'http') {
+      url.protocol = 'https:';
+      return Response.redirect(url.toString(), 301);
+    }
+    if (url.hostname.toLowerCase() === 'www.leadsai.cc') {
+      url.hostname = 'leadsai.cc';
+      return Response.redirect(url.toString(), 301);
+    }
+
+    try {
+      // Cloudflare Worker static assets may skip dotfiles; serve security.txt
+      // from the root file at the standard well-known path.
+      if (url.pathname === '/.well-known/security.txt') {
+        url.pathname = '/security.txt';
+        request = new Request(url.toString(), request);
+      }
+      if (url.pathname.startsWith('/api/')) return await handleApi(request, env, url);
+      if (env.ASSETS) return withAssetHeaders(await env.ASSETS.fetch(request), url.pathname);
+      return jsonResponse({ error: 'assets not configured' }, 500);
+    } catch (e) {
+      return jsonResponse({ error: String(e?.message || e).slice(0, 300) }, 500);
+    }
+  },
+
+  async scheduled(controller, env, ctx) {
+    const source = sourceForCron(controller.cron);
+    if (!source) return;
+    // Per-source ceilings: TED rotates 6 keywords (100 each), Ashby pulls up
+    // to 30 commercial roles × 14 boards. Others keep the modest default.
+    const cronLimit = source === 'ted' ? 100 : source === 'ashby' ? 250 : 40;
+    ctx.waitUntil(
+      runSource(env, source, cronLimit)
+        .then(r => console.log('[cron]', source, JSON.stringify(r)))
+        .catch(e => console.error('[cron]', source, String(e?.message || e)))
+    );
+  },
+};

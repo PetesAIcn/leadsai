@@ -1,0 +1,918 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="waffo-verify" content="aeb2f471b2b55f388050a96606a81dc8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#1d4ed8">
+<meta name="description" content="LeadsAI workspace for discovering overseas buyers, hiring signals and business prospects from public data sources.">
+<title>LeadsAI · Global B2B Leads Artificial Intelligence</title>
+<link rel="canonical" href="https://leadsai.cc/app/">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://challenges.cloudflare.com" crossorigin>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%231d4ed8%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2322d3ee%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22url%28%23g%29%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2245%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2242%22%20font-weight%3D%22700%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3EL%3C%2Ftext%3E%3C%2Fsvg%3E">
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+<style>
+  :root{
+    --bg:#f6f7f9; --panel:#fff; --ink:#17191c; --muted:#6b7280; --line:#e5e7eb;
+    --brand:#1d4ed8; --brand-soft:#eef4ff; --ok:#0f9d58; --warn:#d97706; --buyer:#7c3aed;
+    --shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px rgba(16,24,40,.06);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Arial,sans-serif}
+  header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+  .bar{height:64px;display:flex;align-items:center;gap:18px}
+  .logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#1d4ed8,#22d3ee);display:grid;place-items:center;color:#fff;font-weight:800;font-size:18px}
+  .brand{font-weight:750;font-size:18px;letter-spacing:-.2px}
+  .brand small{display:block;font-weight:500;font-size:11px;color:var(--muted);letter-spacing:.2px}
+  .nav{display:flex;gap:4px;margin-left:auto}
+  .nav button{border:0;background:transparent;color:var(--muted);padding:8px 14px;border-radius:9px;cursor:pointer;font-weight:600}
+  .nav button.on{background:var(--brand-soft);color:var(--brand)}
+  main{padding:26px 0 60px}
+  .page{display:none}.page.on{display:block}
+  .hero{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:18px}
+  h1{font-size:23px;margin:0;letter-spacing:-.5px}
+  .hero p{margin:4px 0 0;color:var(--muted)}
+  .cards{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:18px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--shadow)}
+  .card .k{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);font-weight:700}
+  .card .v{font-size:26px;font-weight:760;margin-top:6px;letter-spacing:-.6px}
+  .card .s{font-size:11px;color:var(--muted);margin-top:2px}
+  .toolbar{display:flex;flex-wrap:wrap;gap:9px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:var(--shadow);margin-bottom:14px}
+  input,select{border:1px solid var(--line);border-radius:9px;padding:9px 11px;font:inherit;background:#fff;outline:none}
+  input:focus,select:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(29,78,216,.08)}
+  input.search{flex:1;min-width:220px}
+  .btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px 12px;font-weight:650;cursor:pointer;color:var(--ink)}
+  .btn:hover{border-color:#cbd5e1;background:#fafafa}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .btn.small{padding:6px 9px;font-size:12px}
+  .scan{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+  .scan .btn{padding:7px 10px;font-size:12px}
+  table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+  th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);background:#fafbfc;padding:11px 12px;border-bottom:1px solid var(--line)}
+  td{padding:11px 12px;border-bottom:1px solid #f0f1f3;vertical-align:middle}
+  tr:last-child td{border-bottom:0}
+  tr:hover td{background:#fbfcff}
+  .co{font-weight:680;max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sub{font-size:11px;color:var(--muted);margin-top:2px}
+  .tag{display:inline-block;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:700;background:#f1f5f9;color:#475569}
+  .tag.buyer{background:#f3e8ff;color:#7c3aed}
+  .tag.prospect{background:#e8f5ee;color:#0f9d58}
+  .tag.hiring{background:#fff4e5;color:#b45309}
+  .muted{color:var(--muted)}
+  .link{color:var(--brand);cursor:pointer;text-decoration:none}
+  .link:hover{text-decoration:underline}
+  .empty{padding:50px;text-align:center;color:var(--muted)}
+  .filter-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--brand-soft);border:1px solid #dbe6ff;border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:13px}
+  .filter-bar b{color:var(--brand)}
+  .badge-excl{display:inline-block;padding:2px 7px;border-radius:6px;font-size:10px;font-weight:700;white-space:nowrap}
+  .badge-excl.mine{background:#e8f5ee;color:#0f9d58}
+  .badge-excl.other{background:#fff4e5;color:#b45309}
+  .chip{display:inline-block;padding:3px 8px;border-radius:6px;font-size:11px;background:#eef2ff;color:#4338ca;font-weight:600}
+  .chip-alt{background:#ecfeff;color:#0e7490}
+  .pager{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:10px 4px;flex-wrap:wrap}
+  .pager-info{font-size:13px;color:var(--muted);font-weight:600}
+  .pager-btns{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+  .pager-btns .btn:disabled{opacity:.4;cursor:not-allowed}
+  .pager-btns .btn.page-num{min-width:34px;padding:6px 8px;text-align:center}
+  .pager-btns .btn.page-num.current{background:var(--brand);border-color:var(--brand);color:#fff}
+  .pager-ellipsis{padding:4px;color:var(--muted)}
+  tbody tr[data-lead]{cursor:pointer}
+  tbody tr[data-lead]:hover td{background:#f3f7ff}
+  .drawer{position:fixed;inset:0;background:rgba(15,23,42,.35);z-index:40;display:none}
+  .drawer.on{display:block}
+  .sheet{position:absolute;right:0;top:0;bottom:0;width:min(560px,100%);background:#fff;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;box-shadow:-16px 0 48px rgba(15,23,42,.14);padding:24px}
+  .sheet h2{margin:0 0 4px;font-size:20px;letter-spacing:-.3px}
+  .close{float:right;border:0;background:#f1f5f9;border-radius:8px;width:30px;height:30px;cursor:pointer;font-size:18px;color:var(--muted)}
+  .sec{margin-top:22px;border-top:1px solid var(--line);padding-top:16px}
+  .sec h3{font-size:12px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);margin:0 0 12px}
+  .kv{display:flex;gap:12px;margin-bottom:9px;font-size:13px}
+  .kv b{font-weight:600}
+  .kv .k{width:110px;flex:none;color:var(--muted)}
+  .evidence{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:13px;line-height:1.7;word-break:break-word}
+  .ct{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f1f3f6}
+  .ct:last-child{border-bottom:0}
+  .ct .type{font-size:11px;font-weight:700;color:var(--muted);width:58px;flex:none}
+  .ct .val{font-weight:650;word-break:break-all}
+  a.ext{color:var(--brand);text-decoration:none;font-size:12px}
+  a.ext:hover{text-decoration:underline}
+  .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:60}
+  .toast.on{opacity:1}
+  /* auth */
+  .auth-btn{border:1px solid var(--brand);background:var(--brand);color:#fff;border-radius:9px;padding:8px 14px;font-weight:650;cursor:pointer;font-size:13px}
+  .auth-btn:hover{filter:brightness(.95)}
+  .who{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);max-width:190px}
+  .who b{color:var(--ink);font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .auth-mask{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:80;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(3px)}
+  .auth-mask.on{display:flex}
+  .auth-box{background:#fff;border-radius:18px;width:min(420px,100%);padding:28px;box-shadow:0 24px 64px rgba(15,23,42,.24);position:relative}
+  .auth-box h2{margin:0 0 4px;font-size:22px;letter-spacing:-.4px}
+  .auth-box .sub{margin:0 0 20px;color:var(--muted);font-size:13px}
+  .auth-box label{display:block;font-size:12px;font-weight:650;color:var(--muted);margin:12px 0 5px;text-transform:uppercase;letter-spacing:.5px}
+  .auth-box input{width:100%;box-sizing:border-box}
+  .auth-box .btn{width:100%;margin-top:18px;padding:11px}
+  /* Verification code row: override the full-width defaults above. */
+  .code-row{display:flex;gap:8px;align-items:stretch}
+  .auth-box input.code-input{width:auto;flex:1;min-width:0;margin-top:0;text-align:center;font-size:18px;font-weight:700;letter-spacing:6px;padding:10px 8px}
+  .auth-box .btn.code-btn{width:auto;flex:0 0 auto;margin-top:0;white-space:nowrap;padding:10px 14px}
+  .auth-switch{margin-top:16px;text-align:center;font-size:13px;color:var(--muted)}
+  .auth-switch a{color:var(--brand);cursor:pointer;font-weight:650}
+  .auth-close{position:absolute;right:14px;top:12px;border:0;background:transparent;font-size:22px;color:var(--muted);cursor:pointer;line-height:1}
+  .auth-err{margin-top:12px;color:#b91c1c;font-size:13px;min-height:18px}
+  .turnstile-wrap{margin-top:14px}
+  .turnstile-wrap .cap-label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+  .cf-turnstile{min-height:65px}
+  .list{display:grid;gap:12px}
+  .item{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--shadow);display:flex;align-items:center;gap:16px}
+  .item .grow{flex:1}
+  .item h3{margin:0;font-size:15px}
+  .chip{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;background:var(--brand-soft);color:var(--brand)}
+  .chip-alt{background:#f1f5f9;color:#475569}
+  .bal-card{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:20px 24px;border:1px solid #dbe6ff;border-radius:14px;background:linear-gradient(135deg,#fff,#f5f9ff);box-shadow:var(--shadow);margin-bottom:16px}
+  .bal-num{font-size:40px;font-weight:800;color:var(--brand);line-height:1}
+  .bal-unit{font-size:13px;color:var(--muted);margin-left:6px}
+  .bal-status{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:5px 11px;border-radius:999px}
+  .bal-status.ok{background:#e8f5ee;color:var(--ok)}
+  .bal-status.pause{background:#fdeaea;color:#dc2626}
+  .rules{font-size:12px;color:var(--muted);line-height:2;max-width:640px}
+  .rules b{color:var(--ink)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow)}
+  .panel h3{margin:0 0 14px;font-size:14px}
+  .plan{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid #dbe6ff;border-radius:12px;padding:14px 16px;margin-bottom:10px;cursor:pointer;transition:.15s;background:#fff}
+  .plan:hover{border-color:var(--brand);box-shadow:0 6px 18px rgba(29,78,216,.10)}
+  .plan .amt{font-size:20px;font-weight:800;color:var(--ink)}
+  .plan .pts{font-size:12px;color:var(--muted)}
+  .plan .tagline{font-size:11px;color:var(--brand);font-weight:700}
+  .plan .buy{border:0;background:var(--brand);color:#fff;border-radius:9px;padding:9px 14px;font-weight:700;cursor:pointer;font-size:13px}
+  .plan.hot{border-color:var(--brand);background:linear-gradient(135deg,#fff,#f0f5ff)}
+  .demo-note{font-size:11px;color:#b45309;background:#fff7ed;border:1px solid #fed7aa;border-radius:9px;padding:8px 11px;margin-top:6px}
+  .hire-form{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+  .hire-form .full{grid-column:1/-1}
+  .hire-form label{display:block;font-size:12px;font-weight:650;color:var(--muted);margin-bottom:5px}
+  .hire-form input,.hire-form select{width:100%}
+  .log-tbl td,.log-tbl th{padding:9px 11px}
+  .delta-plus{color:var(--ok);font-weight:700}.delta-minus{color:#dc2626;font-weight:700}
+  .locked{color:#9ca3af;font-size:12px}
+  @media(max-width:900px){.cards{grid-template-columns:repeat(2,1fr)}.scan{margin-left:0;width:100%}th:nth-child(6),td:nth-child(6),th:nth-child(7),td:nth-child(7){display:none}.grid2{grid-template-columns:1fr}.hire-form{grid-template-columns:1fr}}
+  @media(max-width:640px){
+    .wrap{padding:0 12px}
+    .bar{height:auto;min-height:56px;flex-wrap:wrap;gap:8px 10px;padding:9px 0}
+    .logo{width:30px;height:30px;font-size:16px}
+    .brand{font-size:16px}
+    .brand small{display:none}
+    .nav{order:3;width:100%;margin-left:0;gap:6px}
+    .nav button{flex:1;padding:8px 4px;font-size:12px}
+    .who{margin-left:auto;max-width:none}
+    main{padding:18px 0 44px}
+    h1{font-size:20px}
+    .hero{margin-bottom:14px}
+    .hero p{font-size:12px;line-height:1.5}
+    .cards{gap:8px}
+    .card{padding:12px}
+    .card .v{font-size:22px}
+    .card .s{font-size:10px}
+    .toolbar{padding:10px;gap:8px}
+    input.search{flex:1 1 100%;min-width:0}
+    .toolbar select{flex:1 1 calc(50% - 4px);min-width:0;width:100%}
+    .scan{gap:6px}
+    .scan .btn{flex:1;padding:8px 4px}
+    /* Leads table turns into a readable vertical card list on phones. */
+    .lead-table,.lead-table tbody,.lead-table tr,.lead-table td{display:block;width:100%}
+    .lead-table{border:0;background:transparent;box-shadow:none;border-radius:0}
+    .lead-table thead{display:none}
+    .lead-table tbody tr{border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:var(--shadow);padding:12px;margin-bottom:10px}
+    .lead-table td{border:0;padding:5px 0;display:flex;gap:10px;align-items:flex-start}
+    .lead-table td::before{content:attr(data-label);flex:0 0 72px;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;padding-top:3px}
+    .lead-table td:nth-child(6),.lead-table td:nth-child(7){display:flex}
+    .lead-table td:last-child{display:none}
+    .lead-table .co{max-width:none;white-space:normal}
+    .lead-table td > div[style*="max-width"]{max-width:none!important;white-space:normal!important}
+    .empty{padding:30px 10px}
+    .filter-bar{font-size:12px;padding:9px 11px}
+    .pager{padding:8px 0}
+    .pager-btns .btn.page-num{min-width:30px;padding:5px 6px}
+    .auth-box{padding:22px 18px}
+    .sheet{padding:18px}
+    .kv .k{width:84px}
+    .item{gap:10px;padding:13px}
+    .bal-num{font-size:32px}
+    .log-tbl{display:block;overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch}
+  }
+  @media(max-width:380px){
+    .brand{font-size:15px}
+    .nav button{font-size:11px;padding:7px 2px}
+    .card .v{font-size:20px}
+    .lead-table td::before{flex-basis:60px}
+  }
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <div class="logo">L</div>
+  <div class="brand">LeadsAI<small>Global B2B leads Artificial Intelligence</small></div>
+  <nav class="nav">
+    <button class="on" data-page="leads">Leads</button>
+    <button data-page="agents">Digital Workers</button>
+    <button data-page="credits">Credits</button>
+  </nav>
+  <div id="authArea" class="who"></div>
+</div></header>
+
+<div class="auth-mask" id="authMask">
+  <div class="auth-box">
+    <button class="auth-close" onclick="closeAuth()" aria-label="Close">×</button>
+    <h2 id="authTitle">Sign in to LeadsAI</h2>
+    <p class="sub" id="authSub">Manage your workers, credits and saved leads.</p>
+    <form id="authForm" onsubmit="submitAuth(event)" novalidate>
+      <label for="authEmail">Email</label>
+      <input id="authEmail" type="text" inputmode="email" autocomplete="email" placeholder="you@company.com">
+      <div id="nameField" style="display:none">
+        <label for="authName">Name (optional)</label>
+        <input id="authName" type="text" autocomplete="name" placeholder="Your name">
+      </div>
+      <label for="authPwd">Password</label>
+      <input id="authPwd" type="password" autocomplete="current-password" placeholder="At least 8 characters">
+      <div id="codeField" style="display:none">
+        <label for="authCode">Email verification code</label>
+        <div class="code-row">
+          <input id="authCode" class="code-input" type="text" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="one-time-code">
+          <button type="button" class="btn code-btn" id="sendCodeBtn" onclick="sendCode()">Send code</button>
+        </div>
+        <div class="sub" id="codeHint" style="margin-top:5px"></div>
+      </div>
+      <div id="turnstileField" class="turnstile-wrap" style="display:none">
+        <div class="cap-label">Security check</div>
+        <div id="cfTurnstile" class="cf-turnstile" data-sitekey="0x4AAAAAAGZxNwbgnQiTRs2M"></div>
+      </div>
+      <button class="btn primary" type="submit" id="authSubmit">Sign in</button>
+    </form>
+    <div class="auth-err" id="authErr"></div>
+    <div class="auth-switch" id="authSwitch"></div>
+  </div>
+</div>
+
+<main class="wrap">
+  <section class="page on" id="page-leads">
+    <div class="hero">
+      <div><h1>Lead workspace</h1><p>Discover overseas buyers, business prospects and hiring signals from free public sources.</p></div>
+    </div>
+    <div id="agent-filter-bar" class="filter-bar" style="display:none"></div>
+    <div class="cards">
+      <div class="card"><div class="k">Total leads</div><div class="v" id="s-total">—</div><div class="s">all public sources</div></div>
+      <div class="card"><div class="k">With phone</div><div class="v" id="s-phone">—</div><div class="s">direct contact available</div></div>
+      <div class="card"><div class="k">Buyer signals</div><div class="v" id="s-buyer">—</div><div class="s">public procurement</div></div>
+      <div class="card"><div class="k">Prospects</div><div class="v" id="s-prospect">—</div><div class="s">business entities</div></div>
+      <div class="card"><div class="k">Latest scan</div><div class="v" id="s-latest" style="font-size:15px;padding-top:9px">—</div><div class="s">automatic + manual</div></div>
+    </div>
+    <div class="toolbar">
+      <input id="q" class="search" placeholder="Search company, title or summary…">
+      <select id="country"><option value="">All countries</option></select>
+      <select id="cls"><option value="">All types</option><option value="buyer">Buyer signal</option><option value="prospect">Business prospect</option><option value="hiring">Hiring signal</option><option value="neutral">Neutral</option></select>
+      <div class="scan">
+        <button class="btn small" onclick="scan('ted')">TED</button>
+        <button class="btn small" onclick="scan('greenhouse')">Greenhouse</button>
+        <button class="btn small" onclick="scan('remoteok')">RemoteOK</button>
+        <button class="btn small" onclick="scan('ashby')">Ashby</button>
+      </div>
+    </div>
+    <table class="lead-table">
+      <thead><tr><th>Company</th><th>Location</th><th>Signal</th><th>Type</th><th>Contact</th><th>Source</th><th>Date</th><th></th></tr></thead>
+      <tbody id="rows"><tr><td colspan="8" class="empty">Loading leads…</td></tr></tbody>
+    </table>
+    <div class="pager" id="pager">
+      <span class="pager-info" id="page-info">—</span>
+      <div class="pager-btns" id="pager-btns"></div>
+    </div>
+    <div id="slot-app-leads-bottom" class="ad-slot" style="display:none;max-width:100%;overflow:hidden;margin:18px auto 0;text-align:center"></div>
+  </section>
+
+  <section class="page" id="page-agents">
+    <div class="hero"><div><h1>Digital workers</h1><p>Hire a worker for your target market, then let it mine the shared global lead pool.</p></div></div>
+    <div class="panel" style="margin-bottom:16px">
+      <h3>Hire a digital worker <span class="muted" style="font-weight:500;font-size:12px">· 10 credits each</span></h3>
+      <div class="hire-form">
+        <div class="full"><label>Worker name / target description</label>
+          <input id="hire-name" placeholder="e.g. Beverage importers in Europe"></div>
+        <div><label>Keywords (comma separated)</label>
+          <input id="hire-kw" placeholder="beverage, drink, juice"></div>
+        <div><label>Countries (comma separated codes)</label>
+          <input id="hire-ct" placeholder="DEU, FRA, GBR"></div>
+        <div class="full"><button class="btn primary" onclick="hire()">Hire worker · 10 credits</button></div>
+      </div>
+    </div>
+    <div class="list" id="agents"></div>
+  </section>
+
+  <section class="page" id="page-credits">
+    <div class="hero"><div><h1>Credits</h1><p>Balance, consumption rules, transaction history and top-up.</p></div></div>
+    <div class="bal-card">
+      <div><div class="bal-num" id="cr-points">…</div><span class="bal-unit">credits available</span></div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
+        <span class="bal-status ok" id="cr-status">● Active</span>
+        <span class="muted" style="font-size:12px" id="cr-monthly">—</span>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="panel">
+        <h3>Transaction history</h3>
+        <table class="log-tbl" style="width:100%;border-collapse:collapse">
+          <thead><tr><th style="text-align:left">Time</th><th style="text-align:left">Item</th><th style="text-align:left">Change</th><th style="text-align:left">Balance</th></tr></thead>
+          <tbody id="creditLog"><tr><td colspan="4" class="muted">Loading…</td></tr></tbody>
+        </table>
+      </div>
+      <div class="panel">
+        <h3>Top up credits</h3>
+        <div class="plan" onclick="checkout('starter')">
+          <div><div class="amt">$9</div><div class="pts">100 credits · $0.09 / credit</div><div class="tagline">Starter · unlock 100 contacts</div></div>
+          <button class="buy">Buy</button>
+        </div>
+        <div class="plan hot" onclick="checkout('growth')">
+          <div><div class="amt">$29</div><div class="pts">400 credits · $0.073 / credit</div><div class="tagline">Growth · most popular</div></div>
+          <button class="buy">Buy</button>
+        </div>
+        <div class="plan" onclick="checkout('scale')">
+          <div><div class="amt">$59</div><div class="pts">800 credits · $0.074 / credit</div><div class="tagline">Scale · teams</div></div>
+          <button class="buy">Buy</button>
+        </div>
+        <div style="margin-top:14px">
+          <div class="rules">
+            · Each worker mines up to <b>100</b> new leads per batch when credits are available<br>
+            · First <b>10</b> contact unlocks are <b>free</b>; after that each contact costs <b>1</b> credit (unlock once, keep forever)<br>
+            · Hiring a worker costs <b>10</b> credits; each scan costs <b>10</b> credits<br>
+            · Workers pause automatically when credits run out; top up to resume
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="page-sources">
+    <div class="hero"><div><h1>Public data sources</h1><p>Four free, keyless overseas sources. One Cron Trigger per source keeps every job inside the Workers free CPU budget.</p></div></div>
+    <div class="list" id="sources"></div>
+  </section>
+</main>
+
+<div class="drawer" id="drawer" onclick="if(event.target===this)closeDrawer()">
+  <div class="sheet" id="sheet"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let LEADS = [], AGENTS = [];
+let ACCOUNT = { points: 0, hasRecharged: false, paused: false, dailyCost: 0, logs: [] };
+let FREE_PEEK_DISPLAY = 10;  // overridden by /api/leads freeUnlocks
+
+// ---- Auth state (AUTH_V1) -------------------------------------------------
+const TOKEN_KEY = 'ls_token';
+let USER = null;
+let AUTH_MODE = 'login';
+function getToken(){ return localStorage.getItem(TOKEN_KEY)||''; }
+function setToken(t){ t ? localStorage.setItem(TOKEN_KEY,t) : localStorage.removeItem(TOKEN_KEY); }
+
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('on'); setTimeout(()=>t.classList.remove('on'),2200); }
+
+async function api(path, opts={}){
+  opts.headers = opts.headers||{};
+  const t = getToken();
+  if(t && !opts.headers['Authorization']) opts.headers['Authorization']='Bearer '+t;
+  const r = await fetch(path, opts);
+  const d = await r.json().catch(()=>({}));
+  if(r.status===401 && !path.startsWith('/api/auth/')){
+    setToken(''); USER=null; renderAuth();
+    throw new Error('Please sign in to continue');
+  }
+  if(!r.ok) throw new Error(d.error||('HTTP '+r.status));
+  return d;
+}
+
+function renderAuth(){
+  const area=$('authArea');
+  if(USER){
+    area.innerHTML = `<span title="${esc(USER.email||'')}">${esc((USER.email||'').split('@')[0])}</span>
+      <button class="btn small" onclick="logout()">Sign out</button>`;
+  }else{
+    area.innerHTML = `<button class="auth-btn" onclick="openAuth('login')">Sign in / Register</button>`;
+  }
+}
+const TURNSTILE_SITEKEY = '0x4AAAAAAGZxNwbgnQiTRs2M';
+let TURNSTILE_WIDGET = null;
+
+function ensureTurnstile(){
+  if(!window.turnstile) return false;
+  if(TURNSTILE_WIDGET !== null) return true;
+  TURNSTILE_WIDGET = window.turnstile.render('#cfTurnstile', {
+    sitekey: TURNSTILE_SITEKEY,
+    theme: 'light',
+    size: 'flexible'
+  });
+  return true;
+}
+function waitTurnstile(){
+  let tries=0;
+  const iv=setInterval(()=>{
+    if(ensureTurnstile() || ++tries>=60) clearInterval(iv);
+  },100);
+}
+function resetTurnstile(){
+  if(window.turnstile && TURNSTILE_WIDGET !== null){
+    try{ window.turnstile.reset(TURNSTILE_WIDGET); }catch(e){}
+  }
+}
+function turnstileToken(){
+  if(!window.turnstile || TURNSTILE_WIDGET === null) return '';
+  try{ return window.turnstile.getResponse(TURNSTILE_WIDGET) || ''; }catch(e){ return ''; }
+}
+
+function openAuth(mode){
+  AUTH_MODE=mode;
+  $('authErr').textContent='';
+  $('authTitle').textContent = mode==='register'?'Create your account':'Sign in to LeadsAI';
+  $('authSub').textContent = mode==='register'?'Start with 100 free credits. No credit card, no subscription.':'Manage your workers, credits and saved leads.';
+  $('authSubmit').textContent = mode==='register'?'Create account':'Sign in';
+  $('nameField').style.display = mode==='register'?'block':'none';
+  $('codeField').style.display = mode==='register'?'block':'none';
+  $('turnstileField').style.display = mode==='register'?'block':'none';
+  $('codeHint').textContent='';
+  $('authCode').value='';
+  $('sendCodeBtn').disabled=false; $('sendCodeBtn').textContent='Send code';
+  $('authPwd').autocomplete = mode==='register'?'new-password':'current-password';
+  $('authSwitch').innerHTML = mode==='register'
+    ? `Already have an account? <a onclick="openAuth('login')">Sign in</a>`
+    : `New here? <a onclick="openAuth('register')">Create an account</a>`;
+  $('authMask').classList.add('on');
+  lockBodyScroll(true);
+  if(mode==='register'){ resetTurnstile(); waitTurnstile(); }
+  setTimeout(()=>$('authEmail').focus(),50);
+}
+function closeAuth(){ $('authMask').classList.remove('on'); lockBodyScroll(false); }
+// Do NOT close on backdrop click or Esc — users were losing half-filled
+// registration forms by accident. Only the explicit × button closes the dialog.
+$('authMask').addEventListener('click',e=>{ e.stopPropagation(); });
+
+// Send a 6-digit verification code to the entered email (registration only).
+async function sendCode(){
+  const err=$('authErr'); err.textContent='';
+  const email=$('authEmail').value.trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ err.textContent='Enter a valid email first'; return; }
+  const cfTurnstile=turnstileToken();
+  if(!cfTurnstile){ err.textContent='Security check is still loading. Please try again in a moment.'; return; }
+  const btn=$('sendCodeBtn'); btn.disabled=true; btn.textContent='Sending…';
+  try{
+    const d=await api('/api/auth/send-code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,cfTurnstile})});
+    $('codeHint').textContent=`Code sent to ${email} · expires in ${Math.round((d.expiresIn||600)/60)} min`;
+    toast('Verification code sent');
+    resetTurnstile();
+    $('authCode').focus();
+  }catch(e){ err.textContent=e.message; resetTurnstile(); }
+  finally{
+    btn.disabled=false;
+    // Cooldown countdown so the user knows when they can resend.
+    let left=60;
+    btn.textContent=`Resend ${left}s`;
+    const iv=setInterval(()=>{ left--; if(left<=0){ clearInterval(iv); btn.textContent='Send code'; } else btn.textContent=`Resend ${left}s`; },1000);
+  }
+}
+
+async function submitAuth(ev){
+  ev.preventDefault();
+  const err=$('authErr'); err.textContent='';
+  const email=$('authEmail').value.trim();
+  const password=$('authPwd').value;
+  if(!email){ err.textContent='Email is required'; return; }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ err.textContent='Enter a valid email address'; return; }
+  if(!password){ err.textContent='Password is required'; return; }
+  const body = {email,password};
+  if(AUTH_MODE==='register'){
+    if(password.length<8){ err.textContent='Password must be at least 8 characters'; return; }
+    body.name=$('authName').value.trim();
+    body.code=$('authCode').value.trim();
+    if(!/^\d{6}$/.test(body.code)){ err.textContent='Enter the 6-digit code sent to your email'; return; }
+    body.cfTurnstile=turnstileToken();
+    if(!body.cfTurnstile){ err.textContent='Security check is still loading. Please try again in a moment.'; return; }
+  }
+  const btn=$('authSubmit'); btn.disabled=true; btn.textContent='Please wait…';
+  try{
+    const d = await api('/api/auth/'+(AUTH_MODE==='register'?'register':'login'),{
+      method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)
+    });
+    setToken(d.token); USER=d.user||{email};
+    closeAuth(); renderAuth();
+    await loadAccount();
+    toast(AUTH_MODE==='register'?'Welcome! 100 credits added.':'Signed in.');
+    await Promise.all([loadAgents(),loadLeads()]);
+  }catch(e){ err.textContent=e.message; if(AUTH_MODE==='register') resetTurnstile(); }
+  finally{ btn.disabled=false; btn.textContent=AUTH_MODE==='register'?'Create account':'Sign in'; }
+}
+async function logout(){
+  try{ await api('/api/auth/logout',{method:'POST'}); }catch(e){}
+  setToken(''); USER=null; ACCOUNT={points:0,hasRecharged:false,paused:false,dailyCost:0,logs:[]};
+  renderAuth();
+  await loadAgents();
+  toast('Signed out.');
+}
+async function restoreSession(){
+  if(!getToken()){ renderAuth(); return; }
+  try{
+    const d = await api('/api/auth/me');
+    USER=d.user; renderAuth();
+  }catch(e){ setToken(''); renderAuth(); }
+}
+function requireAuth(){
+  if(USER) return true;
+  openAuth('login');
+  toast('Sign in to continue');
+  return false;
+}
+
+async function loadStats(){
+  try{
+    const s = await api('/api/stats');
+    $('s-total').textContent = s.total||0;
+    $('s-phone').textContent = s.withPhone||0;
+    $('s-buyer').textContent = s.byClass?.buyer||0;
+    $('s-prospect').textContent = (s.byClass?.prospect||0)+(s.byClass?.hiring||0);
+    $('s-latest').textContent = s.latestDate||'—';
+  }catch(e){ toast('Stats unavailable: '+e.message); }
+}
+
+const PAGE_SIZE = 20;
+let LEAD_PAGE = 1, LEAD_TOTAL = 0;
+let AGENT_FILTER = null;   // {id, name} when viewing a worker's mined leads
+let EXCLUSIVE_DAYS = 7;    // overridden by /api/leads exclusiveDays
+const ALL_COUNTRIES = new Set();
+
+function renderAgentFilter(){
+  const bar=$('agent-filter-bar');
+  if(!AGENT_FILTER){ bar.style.display='none'; bar.innerHTML=''; return; }
+  bar.style.display='flex';
+  bar.innerHTML=`🤖 Showing leads mined by <b>${esc(AGENT_FILTER.name)}</b>
+    <button class="btn small" onclick="clearAgentFilter()">Clear filter ×</button>`;
+}
+function viewAgentLeads(id,name){
+  AGENT_FILTER={id, name};
+  LEAD_PAGE=1;
+  go('leads');
+  renderAgentFilter();
+  loadLeads();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function clearAgentFilter(){
+  AGENT_FILTER=null;
+  LEAD_PAGE=1;
+  renderAgentFilter();
+  loadLeads();
+}
+
+async function loadLeads(){
+  const p = new URLSearchParams();
+  if($('q').value) p.set('q',$('q').value);
+  if($('country').value) p.set('country',$('country').value);
+  if($('cls').value) p.set('classification',$('cls').value);
+  if(AGENT_FILTER) p.set('agentId', String(AGENT_FILTER.id));
+  p.set('limit', String(PAGE_SIZE));
+  p.set('offset', String((LEAD_PAGE-1)*PAGE_SIZE));
+  try{
+    const d = await api('/api/leads?'+p);
+    LEADS = d.leads||[];
+    LEAD_TOTAL = d.total ?? LEADS.length;
+    if(d.freeUnlocks!=null) FREE_PEEK_DISPLAY = d.freeUnlocks;
+    if(d.exclusiveDays!=null) EXCLUSIVE_DAYS = d.exclusiveDays;
+    // Stale worker filter (e.g. worker fired in another tab) -> clear it.
+    if(AGENT_FILTER && !d.agentFilter){ AGENT_FILTER=null; renderAgentFilter(); }
+    // 国家下拉累积所有已见国家，不随分页重建为空
+    LEADS.forEach(x=>{ if(x.country) ALL_COUNTRIES.add(x.country); });
+    const sel=$('country'), cur=sel.value;
+    sel.innerHTML='<option value="">All countries</option>'+[...ALL_COUNTRIES].sort().map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
+    sel.value=cur;
+    renderRows();
+    renderPager();
+  }catch(e){ $('rows').innerHTML=`<tr><td colspan="8" class="empty">${esc(e.message)}</td></tr>`; }
+}
+
+// Build a windowed page-number list: 1 … [current-1 current current+1] … last
+function pageWindow(current, pages){
+  const set=new Set([1, pages, current-1, current, current+1]);
+  const nums=[...set].filter(p=>p>=1 && p<=pages).sort((a,b)=>a-b);
+  const out=[];
+  let prev=0;
+  for(const p of nums){
+    if(prev && p-prev>1) out.push('…');
+    out.push(p);
+    prev=p;
+  }
+  return out;
+}
+
+function renderPager(){
+  const pages = Math.max(1, Math.ceil(LEAD_TOTAL/PAGE_SIZE));
+  if(LEAD_PAGE > pages) LEAD_PAGE = pages;
+  const from = LEAD_TOTAL ? (LEAD_PAGE-1)*PAGE_SIZE+1 : 0;
+  const to = Math.min(LEAD_PAGE*PAGE_SIZE, LEAD_TOTAL);
+  $('page-info').textContent = `${from}–${to} of ${LEAD_TOTAL} · page ${LEAD_PAGE}/${pages}`;
+  const btn = (label, page, opts={})=>{
+    const {current=false, disabled=false, arrow=false}=opts;
+    const cls='btn small'+(current?' page-num current':'')+(arrow?' page-num':'');
+    return `<button class="${cls}" ${disabled?'disabled':''} onclick="goPage(${page})">${label}</button>`;
+  };
+  const parts=[];
+  parts.push(btn('←', LEAD_PAGE-1, {disabled:LEAD_PAGE<=1, arrow:true}));
+  for(const p of pageWindow(LEAD_PAGE, pages)){
+    parts.push(p==='…' ? '<span class="pager-ellipsis">…</span>' : btn(String(p), p, {current:p===LEAD_PAGE}));
+  }
+  parts.push(btn('→', LEAD_PAGE+1, {disabled:LEAD_PAGE>=pages, arrow:true}));
+  $('pager-btns').innerHTML = parts.join('');
+}
+
+function goPage(page){
+  const pages = Math.max(1, Math.ceil(LEAD_TOTAL/PAGE_SIZE));
+  const next = Math.min(pages, Math.max(1, page));
+  if(next===LEAD_PAGE) return;
+  LEAD_PAGE = next;
+  loadLeads();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+// Keep legacy changePage callers working (scan/restore hooks may use deltas).
+function changePage(delta){ goPage(LEAD_PAGE+delta); }
+
+// Unlock one lead's contact. Backend enforces: 10 free, then 1 credit each.
+async function unlockContact(id){
+  if(!USER){ toast('Sign in to unlock contacts'); openAuth('login'); return; }
+  try{
+    const r = await api('/api/leads/'+id+'/unlock',{method:'POST'});
+    toast(r.creditsCharged ? `Unlocked · 1 credit used (${r.points} left)` : `Unlocked free · ${r.points} credits left`);
+    if(r.points!=null) ACCOUNT.points=r.points;
+    await loadLeads();
+    if($('drawer').classList.contains('on')) await openLead(id);
+  }catch(e){
+    toast(e.message);
+    if(e.message.indexOf('Insufficient')>=0) go('credits');
+    if(e.message.indexOf('Reserved')>=0) await loadLeads();
+  }
+}
+
+function exclusiveBadge(x){
+  if(x.unlocked) return '';
+  if(x.exclusiveMine) return `<span class="badge-excl mine" title="Mined by your worker — only you can unlock it">Your worker · ${x.exclusiveDaysLeft}d</span>`;
+  if(x.exclusiveByOther) return `<span class="badge-excl other" title="Mined by another user's worker — locked for you">Reserved · ${x.otherDaysLeft}d</span>`;
+  return '';
+}
+function renderRows(){
+  if(!LEADS.length){ $('rows').innerHTML='<tr><td colspan="8" class="empty">No leads yet. Run a scan above.</td></tr>'; return; }
+  $('rows').innerHTML = LEADS.map(x=>{
+    const cls=x.classification||'neutral';
+    const unlocked = !!x.unlocked;
+    const contact=x.primary_contact||'—';
+    const blocked = !unlocked && x.exclusiveByOther && !x.exclusiveMine;
+    let contactCell;
+    if(unlocked) contactCell = esc(String(contact).slice(0,26));
+    else if(blocked) contactCell = `<span class="muted" title="Unlocks in ${x.otherDaysLeft} day(s)">🔒 Reserved</span>`;
+    else contactCell = `<span class="link" onclick="event.stopPropagation();unlockContact(${x.id})" title="First ${FREE_PEEK_DISPLAY} unlocks are free">🔓 Unlock</span>`;
+    const badge = exclusiveBadge(x);
+    return `<tr data-lead="${x.id}" onclick="openLead(${x.id})">
+      <td data-label="Company"><div class="co" title="${esc(x.co)}">${esc(x.co)}</div><div class="sub">${esc(x.source_name)}${badge?' · '+badge:''}</div></td>
+      <td data-label="Location"><div>${esc(x.country||'—')}</div><div class="sub" title="${esc(x.region)}">${esc((x.region||'').slice(0,26))}</div></td>
+      <td data-label="Signal"><div style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(x.signal)}">${esc(x.signal)}</div></td>
+      <td data-label="Type"><span class="tag ${cls}">${cls}</span></td>
+      <td data-label="Contact">${contactCell}</td>
+      <td data-label="Source">${esc(x.source_name)}</td>
+      <td data-label="Date" class="muted">${esc(x.date)}</td>
+      <td><span class="link">View →</span></td>
+    </tr>`;
+  }).join('');
+}
+
+async function openLead(id){
+  try{
+    const x = await api('/api/leads/'+id);
+    let map = '';
+    if(x.region){
+      map = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.co+' '+x.region)}`;
+    }
+    const stage = localStorage.getItem('stage-'+id)||'New';
+    const blocked = !x.unlocked && x.exclusiveByOther && !x.exclusiveMine;
+    let contacts;
+    if(x.unlocked){
+      contacts = (x.contacts||[]).map(c=>{
+          const isWeb = /Website/i.test(c.type||'');
+          const val = isWeb ? `<a class="ext" href="${esc(c.value)}" target="_blank" rel="noopener">${esc(c.value)}</a>` : esc(c.value);
+          return `<div class="ct"><span class="type">${esc(c.type)}</span><span class="val">${val}</span></div>`;
+        }).join('') || '<div class="muted">No public contact published.</div>';
+    } else if(blocked){
+      contacts = `<div class="locked" style="padding:14px 0">🔒 Reserved by another worker's owner · unlocks in ${x.otherDaysLeft} day(s).</div>`;
+    } else {
+      const mineNote = x.exclusiveMine ? `<div class="badge-excl mine" style="display:inline-block;margin-bottom:8px">Mined by your worker · yours alone for ${x.exclusiveDaysLeft} more day(s)</div><br>` : '';
+      contacts = `${mineNote}<div class="locked" style="padding:14px 0">🔒 Contacts locked. <span class="link" onclick="unlockContact(${id})">Unlock now · first ${FREE_PEEK_DISPLAY} free</span></div>`;
+    }
+    $('sheet').innerHTML = `
+      <button class="close" onclick="closeDrawer()">×</button>
+      <h2>${esc(x.co)}</h2>
+      <div class="muted">${esc(x.signal)} · ${esc(x.date)}</div>
+      <div style="margin-top:12px"><span class="tag ${x.classification}">${esc(x.classification)}</span> <span class="tag">${esc(x.source_name)}</span>${blocked?' <span class="badge-excl other">Reserved · '+x.otherDaysLeft+'d</span>':''}</div>
+      <div class="sec"><h3>Profile</h3>
+        <div class="kv"><span class="k">Location</span><b>${esc(x.country||'—')} ${esc(x.region||'')}</b></div>
+        <div class="kv"><span class="k">Score</span><b>${x.score??70}</b></div>
+        <div class="kv"><span class="k">Stage</span>
+          <select onchange="localStorage.setItem('stage-${id}',this.value);toast('Stage saved locally')">
+            ${['New','Contacted','Qualified','Won'].map(s=>`<option ${s===stage?'selected':''}>${s}</option>`).join('')}
+          </select>
+        </div>
+        ${map?`<div class="kv"><span class="k">Map</span><a class="ext" href="${esc(map)}" target="_blank" rel="noopener">Open in map ↗</a></div>`:''}
+      </div>
+      <div class="sec"><h3>Summary</h3><div class="evidence">${esc(x.snippet)}</div></div>
+      <div class="sec"><h3>Public contact</h3>${contacts}</div>`;
+    $('drawer').classList.add('on');
+    lockBodyScroll(true);
+  }catch(e){ toast(e.message); }
+}
+function closeDrawer(){ $('drawer').classList.remove('on'); lockBodyScroll(false); }
+
+// Freeze the page behind overlays so wheel/touch scrolling stays inside them.
+// Reference-counted so overlapping overlays (e.g. auth opened from the drawer)
+// don't unlock each other prematurely.
+let _scrollLocks = 0, _bodyOverflow = '';
+function lockBodyScroll(lock){
+  if(lock){
+    if(_scrollLocks===0){
+      _bodyOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+    }
+    _scrollLocks++;
+  }else{
+    _scrollLocks = Math.max(0, _scrollLocks-1);
+    if(_scrollLocks===0) document.body.style.overflow = _bodyOverflow;
+  }
+}
+
+async function scan(source){
+  toast('Scanning '+source+'…');
+  try{
+    const r = await api('/api/scan?source='+source+'&limit=40',{method:'POST'});
+    toast(`${source}: ${r.fetched} fetched, ${r.added} new`);
+    LEAD_PAGE=1;
+    await Promise.all([loadStats(),loadLeads()]);
+  }catch(e){ toast('Scan failed: '+e.message); }
+}
+
+// Render a worker's config as readable chips instead of raw JSON.
+// Empty profiles (e.g. the "bags" worker) produce no line at all.
+function agentProfileHtml(profile){
+  let p = {};
+  try{ p = typeof profile==='string' ? JSON.parse(profile||'{}') : (profile||{}); }catch{ p={}; }
+  const kw = (p.keywords||[]).filter(Boolean).slice(0,8);
+  const ct = (p.countries||[]).filter(Boolean).slice(0,8);
+  if(!kw.length && !ct.length) return '';
+  const chips = [
+    ...kw.map(k=>`<span class="chip">${esc(k)}</span>`),
+    ...ct.map(c=>`<span class="chip chip-alt">${esc(c)}</span>`),
+  ].join('');
+  return `<div style="margin-top:7px;display:flex;flex-wrap:wrap;gap:5px">${chips}</div>`;
+}
+
+async function loadAgents(){
+  if(!USER){
+    $('agents').innerHTML='<div class="empty">Sign in to view and manage your digital workers. <a class="link" onclick="openAuth(\'login\')">Sign in →</a></div>';
+    return;
+  }
+  try{
+    const d = await api('/api/agents');
+    AGENTS = d.agents||[];
+    $('agents').innerHTML = AGENTS.map(a=>`<div class="item">
+      <div class="grow"><h3>${esc(a.name)}</h3>
+        <div class="sub">${esc(a.lead_count||0)} leads mined · status ${esc(a.status)}</div>
+        ${agentProfileHtml(a.profile)}
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
+        <button class="btn small" onclick="viewAgentLeads(${a.id},'${esc(a.name).replace(/'/g,"\\'")}')" title="See the leads this worker mined">View leads</button>
+        <button class="btn primary small" onclick="mine(${a.id})">Mine · 10 cr</button>
+        ${a.id!==1?`<button class="btn small" onclick="fire(${a.id})">Fire</button>`:''}
+      </div>
+    </div>`).join('')||'<div class="empty">No workers yet. Hire your first one with the form above — set its keywords and target countries to mine the shared lead pool.</div>';
+  }catch(e){ toast(e.message); }
+}
+async function mine(id){
+  if(!requireAuth()) return;
+  try{
+    const r=await api('/api/agents/'+id+'/mine',{method:'POST'});
+    toast(r.added+' new leads assigned · '+(r.points??'?')+' credits left');
+    await Promise.all([loadAgents(),loadAccount(),loadLeads()]);
+  }catch(e){ toast(e.message); if(e.message.indexOf('Insufficient')>=0) go('credits'); }
+}
+async function hire(){
+  if(!requireAuth()) return;
+  const name=$('hire-name').value.trim();
+  if(!name){ toast('Enter a worker name / target'); return; }
+  const kw=$('hire-kw').value.split(',').map(s=>s.trim()).filter(Boolean);
+  const ct=$('hire-ct').value.split(',').map(s=>s.trim().toUpperCase()).filter(Boolean);
+  try{
+    const r=await api('/api/agents',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({name,keywords:kw,countries:ct})});
+    toast('Worker hired · '+(r.points??'?')+' credits left');
+    $('hire-name').value=''; $('hire-kw').value=''; $('hire-ct').value='';
+    await Promise.all([loadAgents(),loadAccount()]);
+  }catch(e){ toast(e.message); if(e.message.indexOf('Insufficient')>=0) go('credits'); }
+}
+async function fire(id){
+  if(!requireAuth()) return;
+  try{ await api('/api/agents/'+id,{method:'DELETE'}); toast('Worker removed'); await Promise.all([loadAgents(),loadAccount()]); }
+  catch(e){ toast(e.message); }
+}
+
+async function loadAccount(){
+  try{
+    ACCOUNT = await api('/api/account');
+    $('cr-points').textContent = ACCOUNT.points;
+    const st=$('cr-status');
+    st.className = 'bal-status ' + (ACCOUNT.paused?'pause':'ok');
+    st.textContent = ACCOUNT.paused ? '● Paused · top up to resume' : '● Active';
+    $('cr-monthly').textContent = ACCOUNT.dailyCost ? ACCOUNT.dailyCost+' credits / scan cycle' : 'No active workers';
+    renderCreditLog();
+    renderRows();
+  }catch(e){ /* keep UI quiet on load */ }
+}
+function renderCreditLog(){
+  const rows = ACCOUNT.logs||[];
+  $('creditLog').innerHTML = rows.length ? rows.map(r=>{
+    const plus = String(r.delta||'').startsWith('+');
+    return `<tr><td class="muted" style="font-size:11px">${esc((r.time||'').slice(0,16).replace('T',' '))}</td>
+      <td>${esc(r.title)}</td>
+      <td class="${plus?'delta-plus':'delta-minus'}">${esc(r.delta)}</td>
+      <td>${esc(r.balance)}</td></tr>`;
+  }).join('') : '<tr><td colspan="4" class="muted">No transactions yet</td></tr>';
+}
+async function checkout(plan){
+  if(!requireAuth()) return;
+  const pack={starter:100,growth:400,scale:800}[plan]||100;
+  try{
+    const r=await api('/api/checkout',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({plan,credits:pack})});
+    if(!r.checkoutUrl) throw new Error('no checkout URL returned');
+    window.location.href = r.checkoutUrl;
+  }catch(e){ toast('Checkout unavailable: '+e.message); }
+}
+const PAGES = ['leads','agents','credits','sources'];
+function pageFromUrl(){ return (location.hash||'').replace(/^#/,'') || 'leads'; }
+function activatePage(page){
+  if(!PAGES.includes(page)) page='leads';
+  document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('on', x.dataset.page===page));
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));
+  const target = $('page-'+page); if(target) target.classList.add('on');
+  return page;
+}
+function refreshPageData(page){
+  if(page==='agents') loadAgents();
+  if(page==='sources') loadSources();
+  if(page==='credits') loadAccount();
+}
+function go(page){
+  page = activatePage(page);
+  const h = page==='leads' ? '' : '#'+page;
+  if(location.hash!==h) history.pushState(null,'',location.pathname+location.search+h);
+  refreshPageData(page);
+}
+// Browser back/forward restores the tab too.
+window.addEventListener('hashchange',()=>refreshPageData(activatePage(pageFromUrl())));
+window.addEventListener('popstate',()=>refreshPageData(activatePage(pageFromUrl())));
+
+async function loadSources(){
+  try{
+    const d = await api('/api/sources');
+    const labels={ted:'EU TED · public procurement',greenhouse:'Greenhouse · career pages',remoteok:'RemoteOK · job board',ashby:'Ashby · career pages'};
+    $('sources').innerHTML = d.sources.map(s=>`<div class="item">
+      <div class="grow"><h3>${esc(s.source)} <span class="muted" style="font-size:12px;font-weight:500">${esc(labels[s.source]||'')}</span></h3>
+        <div class="sub">${s.last?`Last run ${esc(s.last.at)} · ${s.last.fetched} fetched · ${s.last.added} new${s.last.note?' · '+esc(s.last.note):''}`:'Not run yet'}</div>
+      </div>
+      <button class="btn small" onclick="scan('${s.source}');loadSources()">Run now</button>
+    </div>`).join('');
+  }catch(e){ toast(e.message); }
+}
+
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.page));
+let timer;
+// Any filter change starts from page 1.
+$('q').oninput=()=>{ clearTimeout(timer); timer=setTimeout(()=>{ LEAD_PAGE=1; loadLeads(); },250); };
+$('country').onchange=()=>{ LEAD_PAGE=1; loadLeads(); };
+$('cls').onchange=()=>{ LEAD_PAGE=1; loadLeads(); };
+
+// Payment return: show a success hint and refresh balance (webhook credits server-side).
+try{
+  if(new URLSearchParams(location.search).get('paid')==='1'){
+    setTimeout(()=>toast('Payment received — credits will appear once confirmed'),400);
+  }
+}catch(e){}
+
+// Restore session first, then load views. Lead pool is public; account/workers need auth.
+(async function init(){
+  activatePage(pageFromUrl());   // restore the tab the user was on before refresh
+  await restoreSession();
+  await Promise.all([loadAccount(),loadStats(),loadLeads(),loadAgents()]);
+})();
+</script>
+<script src="/ads.js?v=20261201"></script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"e9c14207769a48ff9001b78f9575cf72"}'></script>
+</body>
+</html>

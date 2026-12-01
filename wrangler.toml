@@ -1,0 +1,35 @@
+name = "leadsai"
+main = "src/index.js"
+compatibility_date = "2026-11-30"
+compatibility_flags = ["nodejs_compat"]
+
+# Static English SPA; unmatched routes fall through to the Worker.
+[assets]
+directory = "./public"
+binding = "ASSETS"
+# Static assets must not bypass the Worker: security headers, canonical
+# redirects and .well-known routing are applied in src/index.js.
+run_worker_first = true
+
+# D1 free tier: 5 GB total storage, 100k writes/day, 1M reads/day (account-wide).
+[[d1_databases]]
+binding = "DB"
+database_name = "ykd-global-db"
+database_id = "fbfbd894-5541-45cf-a699-e8a02cdcb5f9"
+
+# Free Workers: 5 Cron Triggers per account, 10 ms CPU per invocation.
+# One source per trigger keeps parsing well inside the CPU budget.
+[triggers]
+crons = [
+  "0 0,6,12,18 * * *", # TED EU public procurement (4× daily)
+  "15 2 * * *",  # Greenhouse career pages
+  "30 2 * * *",  # RemoteOK job board
+  "45 2 * * *",  # Ashby public career pages
+]
+
+[vars]
+APP_NAME = "LeadsAI"
+DEFAULT_LIMIT = "40"
+# Verified sender. Until leadsai.cc is verified in Resend, switch to:
+#   EMAIL_FROM = "LeadsAI <onboarding@resend.dev>"
+EMAIL_FROM = "LeadsAI <ai@leadsai.cc>"
