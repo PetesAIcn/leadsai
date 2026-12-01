@@ -4,6 +4,8 @@
 >
 > 🌐 **Try the live product → [leadsai.cc](https://leadsai.cc)**
 
+![LeadsAI](public/og-image.png)
+
 LeadsAI turns free, publicly available data into qualified B2B leads — with verified contacts, buying signals, and hiring intent. No subscriptions, no purchased contact databases. Start with **100 free credits**.
 
 ---
@@ -12,8 +14,8 @@ LeadsAI turns free, publicly available data into qualified B2B leads — with ve
 
 Finding overseas buyers is slow and expensive. LeadsAI scans public sources every day and surfaces the signals that actually matter:
 
-- 🏛️ **Public procurement notices** — EU (TED) and UK (Find a Tender) tenders with buyer details
-- 🏢 **Hiring signals** — companies hiring for sales / BD / partnerships (from Greenhouse, Lever-style boards, RemoteOK, Ashby)
+- 🏛️ **Public procurement notices** — EU (TED) tenders, refreshed 4× daily, with buyer details
+- 🏢 **Hiring signals** — companies hiring for sales / BD / partnerships (Greenhouse, Ashby, RemoteOK)
 - 🔓 **Verified contacts** — emails, phone numbers and websites published in the original public record
 - 🧠 **Digital Workers** — filter the lead pool by your keywords, countries and intent
 - 🔒 **7-day exclusivity** — once you unlock a lead, it's yours alone for 7 days
