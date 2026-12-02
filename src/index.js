@@ -17,7 +17,7 @@ import {
   normalizeEmail, validEmail, hashPassword, verifyPassword,
   signToken, userFromRequest,
 } from './auth.js';
-import { decorateLeads, isUnlocked, unlockLead, listUnlockedLeads, FREE_UNLOCKS, EXCLUSIVE_DAYS } from './db_unlock.js';
+import { decorateLeads, isUnlocked, unlockLead, listUnlockedLeads, exclusiveInfoFor, FREE_UNLOCKS, EXCLUSIVE_DAYS } from './db_unlock.js';
 import { sendVerifyCode, mailConfigured } from './email.js';
 import { issueCode, verifyCode } from './db_email_code.js';
 import { verifyTurnstile } from './turnstile.js';
@@ -297,13 +297,15 @@ async function handleApi(request, env, url) {
     const id = parseInt(path.split('/')[3], 10);
     if (!Number.isFinite(id)) return jsonResponse({ error: 'invalid id' }, 400);
     const user = await userFromRequest(request, env);
-    const lead = await getLead(env.DB, id);
-    if (!lead) return jsonResponse({ error: 'not found' }, 404);
     const uid = user?.id || null;
-    const stage = await getStage(env.DB, uid, id);
-    const ok = await isUnlocked(env.DB, uid, id);
-    const { exclusiveInfoFor } = await import('./db_unlock.js');
-    const exMap = await exclusiveInfoFor(env.DB, uid, [id]);
+    // Four D1 round-trips in parallel instead of serially.
+    const [lead, stage, ok, exMap] = await Promise.all([
+      getLead(env.DB, id),
+      getStage(env.DB, uid, id),
+      isUnlocked(env.DB, uid, id),
+      exclusiveInfoFor(env.DB, uid, [id]),
+    ]);
+    if (!lead) return jsonResponse({ error: 'not found' }, 404);
     const ex = exMap.get(id) || {};
     const base = {
       ...lead,

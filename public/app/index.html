@@ -270,6 +270,9 @@ select:disabled{opacity:.55;cursor:not-allowed}
   .vchip.off{opacity:.55;cursor:not-allowed;border-style:dashed;background:#fafbfc;color:#8a97a9}
   .vchip.off:hover{border-color:var(--line);color:#8a97a9}
   .vchip.off .lk{font-size:11px;opacity:.9;margin-left:1px}
+  .ldr{display:flex;align-items:center;gap:10px;padding:48px 4px;color:#7a8899;font-size:13px}
+  .spin{width:15px;height:15px;border:2px solid #dbe5f0;border-top-color:var(--brand);border-radius:50%;animation:sp .7s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -743,6 +746,7 @@ async function unlockContact(id){
     const r = await api('/api/leads/'+id+'/unlock',{method:'POST'});
     toast(r.creditsCharged ? `Unlocked · 1 credit used (${r.points} left)` : `Unlocked free · ${r.points} credits left`);
     if(r.points!=null) ACCOUNT.points=r.points;
+    leadCache.delete(id);
     await loadLeads();
     if($('drawer').classList.contains('on')) await openLead(id);
   }catch(e){
@@ -793,9 +797,18 @@ async function saveStage(id, stage){
   }catch(e){ toast(e.message); }
 }
 
+const leadCache = new Map();
 async function openLead(id){
+  const hit = leadCache.get(id);
   try{
-    const x = await api('/api/leads/'+id);
+    let x = (hit && Date.now()-hit.t < 30000) ? hit.data : null;
+    if (!x) {
+      $('sheet').innerHTML = `<button class="close" onclick="closeDrawer()">×</button><div class="ldr"><div class="spin"></div><span>Loading this lead…</span></div>`;
+      $('drawer').classList.add('on');
+      lockBodyScroll(true);
+      x = await api('/api/leads/'+id);
+      leadCache.set(id, { t: Date.now(), data: x });
+    }
     // Public checks you can run before spending a credit.
     const gq = encodeURIComponent(x.co + ' ' + (x.country || ''));
     const verifyLinks = [
@@ -837,7 +850,7 @@ async function openLead(id){
           </select>
         </div>
       </div>
-      <div class="sec"><h3>Verify before unlock</h3>
+      <div class="sec"><h3>Before you unlock</h3>
         <div class="vrow">
           ${verifyLinks.map(([label,url])=> notYet
             ? `<span class="vchip off" title="Unlocks with this lead">${label} <span class="lk">🔒</span></span>`
