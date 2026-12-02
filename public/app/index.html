@@ -181,6 +181,8 @@
     .toolbar{padding:10px;gap:8px}
     input.search{flex:1 1 100%;min-width:0}
     .toolbar select{flex:1 1 calc(50% - 4px);min-width:0;width:100%}
+    .toolbar select#sv-stage{flex:1 1 100%}
+    .toolbar .btn{flex:1 1 calc(50% - 4px);min-width:0}
     .scan{gap:6px}
     .scan .btn{flex:1;padding:8px 4px}
     /* Leads table turns into a readable vertical card list on phones. */
@@ -188,11 +190,16 @@
     .lead-table{border:0;background:transparent;box-shadow:none;border-radius:0}
     .lead-table thead{display:none}
     .lead-table tbody tr{border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:var(--shadow);padding:12px;margin-bottom:10px}
-    .lead-table td{border:0;padding:5px 0;display:flex;gap:10px;align-items:flex-start}
-    .lead-table td::before{content:attr(data-label);flex:0 0 72px;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;padding-top:3px}
-    .lead-table td:nth-child(6),.lead-table td:nth-child(7){display:flex}
+    .lead-table td{border:0;padding:6px 0;display:block}
+    .lead-table td::before{content:attr(data-label);display:block;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
+    .lead-table td[data-label="Contacts"] .ct{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+    .lead-table td[data-label="Contacts"] .ct .type{flex:0 0 auto;width:auto;min-width:46px}
+    .lead-table .val,.lead-table .ct-val{word-break:break-all;overflow-wrap:anywhere}
+    .lead-table td:nth-child(6){display:block}
+    .lead-table td:nth-child(7){display:block}
     .lead-table td:last-child{display:none}
     .lead-table .co{max-width:none;white-space:normal}
+    .lead-table td[data-label="Company"] b{display:block;margin-bottom:2px}
     .lead-table td > div[style*="max-width"]{max-width:none!important;white-space:normal!important}
     .empty{padding:30px 10px}
     .filter-bar{font-size:12px;padding:9px 11px}
@@ -209,7 +216,7 @@
     .brand{font-size:15px}
     .nav button{font-size:11px;padding:7px 2px}
     .card .v{font-size:20px}
-    .lead-table td::before{flex-basis:60px}
+    .lead-table td::before{font-size:9.5px}
   }
 .sv-empty{max-width:520px;margin:26px auto;padding:26px 22px;background:#fff;border:1px solid var(--line);border-radius:16px;text-align:center;box-shadow:var(--sh)}
 .sv-empty .sv-ico{font-size:30px;margin-bottom:6px}
@@ -217,6 +224,20 @@
 .sv-empty p{color:var(--muted);font-size:13.5px;line-height:1.6;margin:0 0 16px}
 .ct-val{cursor:pointer}
 .stage-sel{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 6px;font:600 12px/1.3 inherit;color:#111;cursor:pointer}
+  .funnel{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+  .fchip{display:flex;flex-direction:column;gap:2px;align-items:flex-start;padding:9px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;box-shadow:none;font:inherit;line-height:1.2;transition:.15s}
+  .fchip b{font-size:17px;color:#0f172a}
+  .fchip span{font-size:11.5px;color:#6b7280;letter-spacing:.02em}
+  .fchip:hover{border-color:#c9d6ef}
+  .fchip.on{border-color:var(--brand);background:#eff5ff}
+  .fchip.on b{color:var(--brand)}
+  .fchip.clear{margin-left:auto;justify-content:center;align-items:center;font-size:12.5px;color:#475569}
+  @media(max-width:640px){ .fchip{flex:1 1 calc(50% - 8px);align-items:center} .fchip.clear{flex-basis:100%;margin-left:0} }
+  .cls{display:inline-block;font:700 11px/1.5 inherit;text-transform:capitalize;padding:2px 9px;border-radius:999px;background:#eef2f7;color:#475569}
+  .cls.buyer{background:#e8f6ee;color:#137a4b}
+  .cls.hiring{background:#eaf2ff;color:#2158c9}
+  .cls.prospect{background:#f3ecff;color:#6b3ec9}
+  .cls.neutral{background:#f1f3f7;color:#5b6472}
 </style>
 </head>
 <body>
@@ -307,8 +328,16 @@
       <div class="card"><div class="k">Free unlocks used</div><div class="v" id="sv-free">—</div><div class="s">first 10 contacts are free</div></div>
       <div class="card"><div class="k">Contacts saved</div><div class="v" id="sv-contacts">—</div><div class="s">email · phone · profile</div></div>
     </div>
+    <div class="funnel" id="sv-funnel"></div>
     <div class="toolbar">
       <input id="sv-q" class="search" placeholder="Search by company, country or signal…">
+      <select id="sv-stage" aria-label="Filter by stage">
+        <option value="">All stages</option>
+        <option value="New">New</option>
+        <option value="Contacted">Contacted</option>
+        <option value="Qualified">Qualified</option>
+        <option value="Won">Won</option>
+      </select>
       <button class="btn small" onclick="exportSaved()">Export CSV</button>
       <button class="btn small" onclick="loadSaved()">Refresh</button>
     </div>
@@ -927,7 +956,7 @@ window.addEventListener('popstate',()=>refreshPageData(activatePage(pageFromUrl(
 
 
 // ---------------- My contacts (unlocked leads) ----------------
-let SAVED = [], SAVED_USED = 0, SAVED_FREE = 10;
+let SAVED = [], SAVED_USED = 0, SAVED_FREE = 10, SAVED_COUNTS = {}, SAVED_STAGE = '';
 
 async function loadSaved(){
   if(!USER){
@@ -939,6 +968,7 @@ async function loadSaved(){
     const d = await api('/api/me/unlocked?limit=200&q='+encodeURIComponent($('sv-q').value||''));
     SAVED = d.leads || [];
     SAVED_USED = d.used || SAVED.length;
+    SAVED_COUNTS = d.stageCounts || {};
     if(d.freeUnlocks!=null) SAVED_FREE = d.freeUnlocks;
     renderSaved();
   }catch(e){
@@ -947,18 +977,27 @@ async function loadSaved(){
 }
 
 function renderSaved(){
+  const stages = ['New','Contacted','Qualified','Won'];
+  const cnt = SAVED_COUNTS || {};
+  $('sv-funnel').innerHTML = stages.map(st=>{
+    const n = cnt[st] || 0;
+    const on = SAVED_STAGE === st ? ' on' : '';
+    return `<button class="fchip${on}" data-st="${st}" onclick="setSavedStage('${st}')"><b>${n}</b><span>${st}</span></button>`;
+  }).join('') + `<button class="fchip clear${SAVED_STAGE===''?' on':''}" onclick="setSavedStage('')">All · ${SAVED.length}</button>`;
   const total = SAVED.reduce((n,x)=>n+(x.contacts||[]).length,0);
   $('sv-total').textContent = SAVED.length;
   $('sv-free').textContent = Math.min(SAVED_USED, SAVED_FREE)+' / '+SAVED_FREE;
   $('sv-contacts').textContent = total;
-  const has = SAVED.length>0;
+  const visible = SAVED_STAGE ? SAVED.filter(x=>(x.stage||'New')===SAVED_STAGE) : SAVED;
+  const has = visible.length>0;
   $('sv-empty').style.display = has ? 'none' : 'block';
   document.querySelector('#page-saved table').style.display = has ? '' : 'none';
   if(!has){
     $('sv-rows').innerHTML='';
     return;
   }
-  $('sv-rows').innerHTML = SAVED.map(x=>{
+  const rows = SAVED_STAGE ? SAVED.filter(x=>(x.stage||'New')===SAVED_STAGE) : SAVED;
+  $('sv-rows').innerHTML = rows.map(x=>{
     const ct = (x.contacts||[]).slice(0,3).map(c=>{
       const isWeb=/Website/i.test(c.type||'');
       const val = isWeb
@@ -977,6 +1016,12 @@ function renderSaved(){
       <td class="row-act"><span class="link">Open →</span></td>
     </tr>`;
   }).join('');
+}
+
+function setSavedStage(st){
+  SAVED_STAGE = (st === SAVED_STAGE) ? '' : st;
+  $('sv-stage').value = SAVED_STAGE;
+  renderSaved();
 }
 
 function copyCt(v){
@@ -1019,6 +1064,7 @@ async function loadSources(){
 
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.page));
 if($('sv-q')) $('sv-q').addEventListener('input', debounceFn(loadSaved, 300));
+if($('sv-stage')) $('sv-stage').addEventListener('change', function(){ SAVED_STAGE = this.value; renderSaved(); });
 let timer;
 // Any filter change starts from page 1.
 $('q').oninput=()=>{ clearTimeout(timer); timer=setTimeout(()=>{ LEAD_PAGE=1; loadLeads(); },250); };

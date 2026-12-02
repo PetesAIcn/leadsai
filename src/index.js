@@ -329,6 +329,18 @@ async function handleApi(request, env, url) {
     });
     const smap = await stagesFor(env.DB, user.id, r.leads.map(l => l.id));
     r.leads.forEach(l => { l.stage = smap.get(l.id) || 'New'; });
+    // Funnel counts across the whole contact book (all stages, ignores paging).
+    await ensureStageTable(env.DB);
+    const cnt = await env.DB.prepare(
+      `SELECT COALESCE(ls.stage,'New') AS s, COUNT(*) AS c
+         FROM unlocked_contacts uc
+         LEFT JOIN lead_stage ls ON ls.lead_id = uc.lead_id AND ls.user_id = uc.user_id
+        WHERE uc.user_id = ?
+        GROUP BY 1`
+    ).bind(user.id).all();
+    const stageCounts = { New: 0, Contacted: 0, Qualified: 0, Won: 0 };
+    (cnt.results || []).forEach(x => { stageCounts[x.s] = x.c; });
+    r.stageCounts = stageCounts;
     return jsonResponse(r);
   }
 
