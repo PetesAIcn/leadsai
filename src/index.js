@@ -22,6 +22,7 @@ import { sendVerifyCode, mailConfigured } from './email.js';
 import { issueCode, verifyCode } from './db_email_code.js';
 import { verifyTurnstile } from './turnstile.js';
 import { createCheckoutSession, verifyWebhook } from './waffo.js';
+import { getStage, setStage, stagesFor, normalizeStage, ensureStageTable, STAGES } from './db_stage.js';
 import { grabTed } from './sources/ted.js';
 import { grabGreenhouse } from './sources/greenhouse.js';
 import { grabRemoteOk } from './sources/remoteok.js';
@@ -267,6 +268,31 @@ async function handleApi(request, env, url) {
     return jsonResponse(r);
   }
 
+  const stageMatch = path.match(/^\/api\/leads\/(\d+)\/stage$/);
+  if (stageMatch && method === 'POST') {
+    const user = await userFromRequest(request, env);
+    if (!user) return jsonResponse({ error: 'not authenticated' }, 401);
+    const leadId = parseInt(stageMatch[1], 10);
+    let body = {};
+    try { body = await request.json(); } catch { /* empty */ }
+    const stage = normalizeStage(body.stage);
+    if (!stage) return jsonResponse({ error: 'stage must be one of ' + STAGES.join(', ') }, 400);
+    await setStage(env.DB, user.id, leadId, stage);
+    return jsonResponse({ ok: true, stage });
+  }
+
+  // All pipeline stages for this user (used by the contact book).
+  if (path === '/api/me/stages' && method === 'GET') {
+    const user = await userFromRequest(request, env);
+    if (!user) return jsonResponse({ error: 'not authenticated' }, 401);
+    await ensureStageTable(env.DB);
+    const r = await env.DB.prepare('SELECT lead_id, stage FROM lead_stage WHERE user_id=?')
+      .bind(user.id).all();
+    const stages = {};
+    (r.results || []).forEach(x => { stages[x.lead_id] = x.stage; });
+    return jsonResponse({ stages, options: STAGES });
+  }
+
   if (path.startsWith('/api/leads/') && method === 'GET') {
     const id = parseInt(path.split('/')[3], 10);
     if (!Number.isFinite(id)) return jsonResponse({ error: 'invalid id' }, 400);
@@ -274,12 +300,14 @@ async function handleApi(request, env, url) {
     const lead = await getLead(env.DB, id);
     if (!lead) return jsonResponse({ error: 'not found' }, 404);
     const uid = user?.id || null;
+    const stage = await getStage(env.DB, uid, id);
     const ok = await isUnlocked(env.DB, uid, id);
     const { exclusiveInfoFor } = await import('./db_unlock.js');
     const exMap = await exclusiveInfoFor(env.DB, uid, [id]);
     const ex = exMap.get(id) || {};
     const base = {
       ...lead,
+      stage,
       unlocked: ok,
       exclusiveMine: !!ex.mineDaysLeft,
       exclusiveDaysLeft: ex.mineDaysLeft || 0,
@@ -299,6 +327,8 @@ async function handleApi(request, env, url) {
       limit: url.searchParams.get('limit') || '40',
       offset: url.searchParams.get('offset') || '0',
     });
+    const smap = await stagesFor(env.DB, user.id, r.leads.map(l => l.id));
+    r.leads.forEach(l => { l.stage = smap.get(l.id) || 'New'; });
     return jsonResponse(r);
   }
 
