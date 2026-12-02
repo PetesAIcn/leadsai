@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="waffo-verify" content="aeb2f471b2b55f388050a96606a81dc8">
+<meta name="description" content="How to report a security vulnerability in LeadsAI, what is in scope, our response commitments and disclosure timeline.">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#1d4ed8">
+<title>Security Policy · LeadsAI</title>
+<link rel="canonical" href="https://leadsai.cc/security-policy/">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%231d4ed8%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2322d3ee%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22url%28%23g%29%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2245%22%20font-family%3D%22Arial%2Csans-serif%22%20font-size%3D%2242%22%20font-weight%3D%22700%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3EL%3C%2Ftext%3E%3C%2Fsvg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LeadsAI">
+<meta property="og:title" content="Privacy Policy · LeadsAI">
+<meta property="og:description" content="Read how LeadsAI handles account data, payment information, cookies, security, retention and your privacy rights.">
+<meta property="og:url" content="https://leadsai.cc/security-policy/">
+<meta property="og:image" content="https://leadsai.cc/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Privacy Policy · LeadsAI">
+<meta name="twitter:description" content="LeadsAI privacy practices for account data, payments, cookies, retention and data rights.">
+<meta name="twitter:image" content="https://leadsai.cc/og-image.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","name":"Security Policy · LeadsAI","url":"https://leadsai.cc/security-policy/","description":"Vulnerability disclosure policy for LeadsAI: scope, how to report, response commitments and disclosure timeline.","inLanguage":"en","isPartOf":{"@id":"https://leadsai.cc/#website"}}
+</script>
+<style>
+  :root{--bg:#f6f7f9;--panel:#fff;--ink:#17191c;--muted:#6b7280;--line:#e5e7eb;--brand:#1d4ed8;--brand2:#22d3ee;--brand-soft:#eef4ff}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Arial,sans-serif}
+  a{color:var(--brand);text-decoration:none}a:hover{text-decoration:underline}
+  .wrap{max-width:900px;margin:0 auto;padding:0 22px}
+  header{background:#fff;border-bottom:1px solid var(--line)}
+  .bar{height:66px;display:flex;align-items:center;gap:12px}
+  .logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--brand),var(--brand2));display:grid;place-items:center;color:#fff;font-weight:800;font-size:18px}
+  .brand{font-weight:750;font-size:18px}
+  .back{margin-left:auto;color:var(--muted);font-weight:600;font-size:14px}
+  main{padding:44px 0 70px}
+  .paper{background:#fff;border:1px solid var(--line);border-radius:16px;padding:38px 42px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px rgba(16,24,40,.06)}
+  h1{font-size:30px;letter-spacing:-.8px;margin:0 0 6px}
+  .meta{color:var(--muted);font-size:13px;margin-bottom:8px}
+  h2{font-size:18px;letter-spacing:-.2px;margin:30px 0 8px;padding-top:18px;border-top:1px solid var(--line)}
+  h2:first-of-type{border-top:0;padding-top:0}
+  h3{font-size:15px;margin:18px 0 6px}
+  p,li{color:#374151;font-size:14.5px}
+  ul{padding-left:22px}li{margin:5px 0}
+  table{width:100%;border-collapse:collapse;font-size:14px;margin:12px 0}
+  th,td{text-align:left;border:1px solid var(--line);padding:9px 11px}
+  th{background:#fafbfc}
+  footer{background:#111827;color:#9ca3af;padding:28px 0;font-size:13px}
+  footer a{color:#cbd5e1}footer a:hover{color:#fff}
+  .flink{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px}
+  @media(max-width:640px){
+    .wrap{padding:0 14px}
+    .bar{height:56px;gap:9px}
+    .logo{width:30px;height:30px;font-size:16px}
+    .brand{font-size:16px}
+    .back{font-size:12px;padding:6px 9px;background:var(--brand-soft);color:var(--brand);border-radius:8px}
+    main{padding:22px 0 44px}
+    .paper{padding:20px 16px}
+    h1{font-size:24px}
+    h2{font-size:16px}
+    h3{font-size:14px}
+    p,li{font-size:14px}
+    table{display:block;overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch}
+    th,td{padding:8px 10px;font-size:13px}
+    .flink{gap:10px 16px}
+  }
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <div class="logo">L</div><div class="brand">LeadsAI</div>
+  <a class="back" href="/">← Back to site</a>
+</div></header>
+
+<main class="wrap">
+<div class="paper">
+  <h1>Security Policy</h1>
+  <div class="meta">Last updated: 2 December 2026 · LeadsAI · Machine-readable version: <a href="/.well-known/security.txt">/.well-known/security.txt</a></div>
+  <p>We welcome reports from security researchers. If you believe you have found a vulnerability affecting LeadsAI, please tell us before telling anyone else — we will investigate quickly and credit you if you would like.</p>
+
+  <h2>1. Contact</h2>
+  <ul>
+    <li>Security reports: <a href="mailto:ai@leadsai.cc?subject=%5BSECURITY%5D%20report">ai@leadsai.cc</a> (please use the subject prefix <code>[SECURITY]</code>)</li>
+    <li>General support and billing: same address, without the prefix</li>
+    <li>Preferred language: English</li>
+  </ul>
+
+  <h2>2. In scope</h2>
+  <ul>
+    <li><strong>https://leadsai.cc</strong> — marketing pages, the <code>/app/</code> workspace, and the <code>/api/</code> endpoints</li>
+    <li><strong>Authentication and account flows</strong> — registration, email verification, login, session handling, password reset</li>
+    <li><strong>Payment integration</strong> — checkout and webhook handling with our payment provider (Waffo)</li>
+    <li><strong>Data exposure</strong> — any way to read another customer's leads, digital worker configuration, or account data</li>
+  </ul>
+
+  <h2>3. Out of scope</h2>
+  <ul>
+    <li>Denial-of-service, stress testing, or anything that degrades availability</li>
+    <li>Social engineering of staff or customers, phishing, or physical access</li>
+    <li>Reports produced only by automated scanners without a demonstrated impact</li>
+    <li>Missing security headers or cookie flags with no exploitable consequence (we are happy to hear about them, but they are low priority)</li>
+    <li>Vulnerabilities in the third-party public data sources we index (EU TED, Greenhouse, RemoteOK, Ashby) — report those to their operators</li>
+  </ul>
+
+  <h2>4. Our commitments</h2>
+  <table>
+    <tr><th>Stage</th><th>Commitment</th></tr>
+    <tr><td>Acknowledgement</td><td>Within 48 hours on business days</td></tr>
+    <tr><td>Initial assessment</td><td>Within 5 business days, including severity and expected fix window</td></tr>
+    <tr><td>Fix and verification</td><td>Depends on severity; we will keep you updated until it is resolved</td></tr>
+    <tr><td>Public disclosure</td><td>By mutual agreement, normally 90 days after the report or after the fix, whichever comes first</td></tr>
+    <tr><td>Credit</td><td>We are glad to name you on this page or in the changelog if you wish</td></tr>
+  </table>
+
+  <h2>5. Rules for testing</h2>
+  <ul>
+    <li>Only test against accounts you created yourself.</li>
+    <li>Do not access, modify, download or delete other customers' data. If you encounter it, stop and report.</li>
+    <li>Do not run automated scans that generate significant load, and do not use destructive payloads.</li>
+    <li>Give us reasonable time to fix before any public disclosure, and do not publish proof-of-concept code that would let others exploit it.</li>
+  </ul>
+
+  <h2>6. Rewards</h2>
+  <p>We do not operate a paid bounty programme at this stage. We do offer public credit and, for significant findings, a credit package on the Service. Good-faith research conducted under this policy will not be pursued legally by us.</p>
+
+  <h2>7. How we protect the Service</h2>
+  <ul>
+    <li>All traffic is served over HTTPS with HSTS; HTTP requests are redirected.</li>
+    <li>Card data never touches our servers — payments are handled by our payment provider.</li>
+    <li>Registration and login are protected by Cloudflare Turnstile.</li>
+    <li>Customer data lives in Cloudflare D1; the app workspace and API are excluded from search indexing.</li>
+    <li>We keep dependencies current and review access to production secrets regularly.</li>
+  </ul>
+
+  <h2>8. Changes</h2>
+  <p>We may update this policy; the "Last updated" date above always reflects the current version. The machine-readable <a href="/.well-known/security.txt">security.txt</a> states the contact address and expiry date used by automated tools.</p>
+
+  <p style="margin-top:22px;color:var(--muted);font-size:13px">LeadsAI · https://leadsai.cc · Security contact: ai@leadsai.cc</p>
+</div>
+</main>
+
+<footer><div class="wrap">
+  <div>© 2026 LeadsAI. All rights reserved.</div>
+  <div class="flink"><a href="/">Home</a><a href="/terms/">Terms of Service</a><a href="/privacy/">Privacy Policy</a><a href="/security-policy/">Security Policy</a><a href="mailto:ai@leadsai.cc">ai@leadsai.cc</a></div>
+</div></footer>
+<script src="/ads.js?v=20261201"></script>
+</body>
+</html>
