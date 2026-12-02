@@ -108,10 +108,10 @@
     el.innerHTML =
       '<div class="lsfb">' +
         '<div class="lsfb-t">' +
-          '<strong>20 free sample pages — no sign-up needed</strong>' +
-          '<span>Real EU tenders and hiring signals, one row at a time, every record linked to its public source.</span>' +
+          '<strong>Still deciding? Read a full record first</strong>' +
+          '<span>20 sample pages — company, deadline, contact and source URL exactly as they appear in the workspace. No sign-up.</span>' +
         '</div>' +
-        '<a class="lsfb-a" href="/leads/">See the samples &rarr;</a>' +
+        '<a class="lsfb-a" href="/leads/">Open the library &rarr;</a>' +
         '<button class="lsfb-x" type="button" aria-label="Dismiss">&times;</button>' +
       '</div>';
     el.style.display = 'block';
