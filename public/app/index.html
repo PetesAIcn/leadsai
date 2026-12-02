@@ -267,6 +267,9 @@ select:disabled{opacity:.55;cursor:not-allowed}
   .vchip{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:12.5px;font-weight:650;color:#213147;text-decoration:none;transition:.15s}
   .vchip:hover{border-color:var(--brand);color:var(--brand);text-decoration:none}
   .vnote{margin-top:9px;font-size:12px;line-height:1.55;color:var(--muted)}
+  .vchip.off{opacity:.55;cursor:not-allowed;border-style:dashed;background:#fafbfc;color:#8a97a9}
+  .vchip.off:hover{border-color:var(--line);color:#8a97a9}
+  .vchip.off .lk{font-size:11px;opacity:.9;margin-left:1px}
 </style>
 </head>
 <body>
@@ -805,6 +808,7 @@ async function openLead(id){
       map = `https://www.google.com/maps/search/?api=1&query=${x.lat},${x.lon}`;
     }
     const stage = x.stage || localStorage.getItem('stage-'+id)||'New';
+    const notYet = !x.unlocked;
     const blocked = !x.unlocked && x.exclusiveByOther && !x.exclusiveMine;
     let contacts;
     if(x.unlocked){
@@ -835,10 +839,16 @@ async function openLead(id){
       </div>
       <div class="sec"><h3>Verify before unlock</h3>
         <div class="vrow">
-          ${verifyLinks.map(([label,url])=>`<a class="vchip" href="${esc(url)}" target="_blank" rel="noopener">${label} ↗</a>`).join('')}
-          ${map?`<a class="vchip" href="${esc(map)}" target="_blank" rel="noopener">Map ↗</a>`:''}
+          ${verifyLinks.map(([label,url])=> notYet
+            ? `<span class="vchip off" title="Unlocks with this lead">${label} <span class="lk">🔒</span></span>`
+            : `<a class="vchip" href="${esc(url)}" target="_blank" rel="noopener">${label} ↗</a>`).join('')}
+          ${map?(notYet
+            ? `<span class="vchip off" title="Unlocks with this lead">Map <span class="lk">🔒</span></span>`
+            : `<a class="vchip" href="${esc(map)}" target="_blank" rel="noopener">Map ↗</a>`):''}
         </div>
-        <div class="vnote">Company name, country and the original source are public — check them first, then decide whether the contact is worth a credit.</div>
+        <div class="vnote">${notYet
+          ? 'These open once this lead is unlocked. Company, country and source type stay visible here so you can still judge it before spending a credit.'
+          : 'Company, country and the original source are public — all three checks are open for this lead.'}</div>
       </div>
       <div class="sec"><h3>Summary</h3><div class="evidence">${esc(x.snippet)}</div></div>
       <div class="sec"><h3>Public contact</h3>${contacts}</div>`;
