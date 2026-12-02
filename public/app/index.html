@@ -238,6 +238,10 @@
   .cls.hiring{background:#eaf2ff;color:#2158c9}
   .cls.prospect{background:#f3ecff;color:#6b3ec9}
   .cls.neutral{background:#f1f3f7;color:#5b6472}
+  .vrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+  .vchip{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:12.5px;font-weight:650;color:#213147;text-decoration:none;transition:.15s}
+  .vchip:hover{border-color:var(--brand);color:var(--brand);text-decoration:none}
+  .vnote{margin-top:9px;font-size:12px;line-height:1.55;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -764,9 +768,16 @@ async function saveStage(id, stage){
 async function openLead(id){
   try{
     const x = await api('/api/leads/'+id);
+    // Public checks you can run before spending a credit.
+    const gq = encodeURIComponent(x.co + ' ' + (x.country || ''));
+    const verifyLinks = [
+      ['Google search', 'https://www.google.com/search?q=' + gq],
+      ['LinkedIn', 'https://www.linkedin.com/search/results/companies/?keywords=' + encodeURIComponent(x.co)],
+    ];
+    if (x.intent_url) verifyLinks.push(['Source page', x.intent_url]);
     let map = '';
-    if(x.region){
-      map = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.co+' '+x.region)}`;
+    if (x.lat != null && x.lon != null && Number.isFinite(+x.lat) && Number.isFinite(+x.lon)) {
+      map = `https://www.google.com/maps/search/?api=1&query=${x.lat},${x.lon}`;
     }
     const stage = x.stage || localStorage.getItem('stage-'+id)||'New';
     const blocked = !x.unlocked && x.exclusiveByOther && !x.exclusiveMine;
@@ -796,7 +807,13 @@ async function openLead(id){
             ${['New','Contacted','Qualified','Won'].map(s=>`<option ${s===stage?'selected':''}>${s}</option>`).join('')}
           </select>
         </div>
-        ${map?`<div class="kv"><span class="k">Map</span><a class="ext" href="${esc(map)}" target="_blank" rel="noopener">Open in map ↗</a></div>`:''}
+      </div>
+      <div class="sec"><h3>Verify before unlock</h3>
+        <div class="vrow">
+          ${verifyLinks.map(([label,url])=>`<a class="vchip" href="${esc(url)}" target="_blank" rel="noopener">${label} ↗</a>`).join('')}
+          ${map?`<a class="vchip" href="${esc(map)}" target="_blank" rel="noopener">Map ↗</a>`:''}
+        </div>
+        <div class="vnote">Company name, country and the original source are public — check them first, then decide whether the contact is worth a credit.</div>
       </div>
       <div class="sec"><h3>Summary</h3><div class="evidence">${esc(x.snippet)}</div></div>
       <div class="sec"><h3>Public contact</h3>${contacts}</div>`;
@@ -999,9 +1016,10 @@ function renderSaved(){
   const rows = SAVED_STAGE ? SAVED.filter(x=>(x.stage||'New')===SAVED_STAGE) : SAVED;
   $('sv-rows').innerHTML = rows.map(x=>{
     const ct = (x.contacts||[]).slice(0,3).map(c=>{
-      const isWeb=/Website/i.test(c.type||'');
+      const raw = String(c.value||'');
+      const isWeb = /Website|LinkedIn|Profile|Site/i.test(c.type||'') || /^https?:\/\//i.test(raw);
       const val = isWeb
-        ? `<a class="ext" href="${esc(c.value)}" target="_blank" rel="noopener">${esc(String(c.value).slice(0,34))}</a>`
+        ? `<a class="ext" href="${esc(raw)}" target="_blank" rel="noopener" title="${esc(raw)}">${esc(prettyHost(raw))}</a>`
         : `<span class="ct-val" data-ct="${esc(c.value)}" onclick="event.stopPropagation();copyCt(this.dataset.ct)" title="Click to copy">${esc(String(c.value).slice(0,34))}</span>`;
       return `<div class="ct"><span class="type">${esc(c.type||'—')}</span><span class="val">${val}</span></div>`;
     }).join('') || '<span class="muted">No public contact</span>';
@@ -1022,6 +1040,15 @@ function setSavedStage(st){
   SAVED_STAGE = (st === SAVED_STAGE) ? '' : st;
   $('sv-stage').value = SAVED_STAGE;
   renderSaved();
+}
+
+// Short, readable label for a URL: bare hostname without the path.
+function prettyHost(u){
+  const s = String(u||'');
+  try {
+    const h = new URL(s.startsWith('http') ? s : 'https://'+s).hostname.replace(/^www\./i,'');
+    return h || s.slice(0,30);
+  } catch(e){ return s.replace(/^https?:\/\//i,'').split('/')[0].slice(0,30) || s.slice(0,30); }
 }
 
 function copyCt(v){
