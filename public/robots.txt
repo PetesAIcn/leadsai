@@ -6,3 +6,4 @@ Disallow: /app/
 # LeadsAI public marketing pages and /llms.txt are open to search engines
 # and AI crawlers. The app workspace and API endpoints are excluded.
 Sitemap: https://leadsai.cc/sitemap.xml
+Sitemap: https://leadsai.cc/leads/sitemap.xml

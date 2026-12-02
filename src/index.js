@@ -447,6 +447,18 @@ export default {
         url.pathname = '/security.txt';
         request = new Request(url.toString(), request);
       }
+      // /sitemap.xml had a zero-byte body cached at the edge with an immutable
+      // TTL, and this token cannot purge cache. Serve it from a fresh asset
+      // path with a short TTL so later edits actually take effect.
+      if (url.pathname === '/sitemap.xml' || url.pathname === '/sitemap-main.xml') {
+        const assetUrl = new URL('/sitemap-main.xml', url);
+        const res = await env.ASSETS.fetch(new Request(assetUrl.toString(), request));
+        const h = new Headers(res.headers);
+        h.set('content-type', 'application/xml; charset=utf-8');
+        h.set('cache-control', 'public, max-age=600');
+        h.set('x-content-type-options', 'nosniff');
+        return new Response(res.body, { status: res.status, headers: h });
+      }
       if (url.pathname.startsWith('/api/')) return await handleApi(request, env, url);
       if (env.ASSETS) return withAssetHeaders(await env.ASSETS.fetch(request), url.pathname);
       return jsonResponse({ error: 'assets not configured' }, 500);
