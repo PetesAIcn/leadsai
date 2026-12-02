@@ -214,6 +214,29 @@ async function handleApi(request, env, url) {
     return jsonResponse({ ok: true, app: env.APP_NAME || 'LeadsAI', date: today() });
   }
 
+  // One-shot provisioning for the payment provider's review account.
+  // Requires the ADMIN_SEED_KEY worker secret; disabled when that is unset.
+  if (path === '/api/admin/seed' && method === 'POST') {
+    const key = request.headers.get('x-admin-key') || '';
+    if (!env.ADMIN_SEED_KEY || key !== env.ADMIN_SEED_KEY) {
+      return jsonResponse({ error: 'forbidden' }, 403);
+    }
+    let body = {};
+    try { body = await request.json(); } catch { /* empty */ }
+    const email = normalizeEmail(body.email || '');
+    const password = String(body.password || '');
+    if (!validEmail(email) || password.length < 8) {
+      return jsonResponse({ error: 'valid email and 8+ char password required' }, 400);
+    }
+    let user = await findUserByEmail(env.DB, email);
+    let created = false;
+    if (!user) {
+      user = await createUser(env.DB, { email, password, name: String(body.name || 'Review account') });
+      created = true;
+    }
+    return jsonResponse({ ok: true, id: user.id, email: user.email, created });
+  }
+
   if (path === '/api/stats' && method === 'GET') {
     return jsonResponse(await stats(env.DB));
   }
