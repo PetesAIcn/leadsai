@@ -29,13 +29,18 @@
   }
 
   // Active units
-  var BANNER_PC_728 = iframeAd('35f3bf646764c300eff8d4f35a3e4e1f', 728, 90);
-  var BANNER_MOBILE_320 = iframeAd('479d57818710072a8fabc7e80c816052', 320, 50);
+  var BANNER_PC_728 = iframeAd('76d8c9d64ea16f19a92e9ac5650a9c37', 728, 90);
+  var BANNER_MOBILE_320 = iframeAd('f5a5841706633b69f29a43c299fb3fb7', 320, 50);
 
-  // Backup units (not mounted): 468x60 banner, 340px native card.
-  // var BANNER_PC_468 = iframeAd('f5c1dae7a4ab4717a3d9037173171c3a', 468, 60);
-  // var NATIVE_340 = '<script async data-cfasync="false" src="https://bauval.org/21/2976a6485a25a6092ce03bcc4c25b6fd"></script>' +
-  //   '<div id="container-2976a6485a25a6092ce03bcc4c25b6fd"></div>';
+  // Backup units (not mounted yet): square, half-page, 468 banner, 160 skyscrapers, native card.
+  // var SQUARE_300 = iframeAd('c974309222276b8d3e99b94fa2987fbc', 300, 250);
+  // var BANNER_PC_468 = iframeAd('21772225642fc150d4a82726f86e288c', 468, 60);
+  // var SKY_160x300 = iframeAd('4ca672ef019e800a0b6ca4d273172057', 160, 300);
+  // var SKY_160x600 = iframeAd('73a17ea6e4350a45864a5feba8ac22fa', 160, 600);
+  // var NATIVE_340 = '<script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/7af777e62b792fe4e0a302e81aaebf50"></script>' +
+  //   '<div id="container-7af777e62b792fe4e0a302e81aaebf50"></div>';
+  // Note: popunder https://abscloud.org/1/a4698e17bae34283be89418c887259bd and social bar
+  //       https://bauval.org/14/a6b62380f4eebfc16be601d56b3a0927 stay unused on purpose.
 
   function responsive(mobile, desktop) {
     return { mobile: mobile, desktop: desktop };
