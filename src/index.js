@@ -413,6 +413,10 @@ function withAssetHeaders(res, pathname) {
     // Do not let the edge keep an old HTML copy: the API token cannot purge cache.
     h.set('cache-control', 'no-store');
     if (pathname.startsWith('/app/')) h.set('x-robots-tag', 'noindex, nofollow');
+  } else if (pathname === '/security.txt' || pathname === '/robots.txt' || pathname === '/.well-known/security.txt') {
+    // Small plain-text files change without a filename hash; a long immutable
+    // TTL here once pinned a stale security.txt at the edge.
+    h.set('cache-control', 'public, max-age=600');
   } else if (pathname === '/ads.js') {
     // Ad codes change without a filename hash; never pin this file at the edge.
     h.set('cache-control', 'public, max-age=0, must-revalidate');
