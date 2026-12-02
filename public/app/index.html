@@ -158,6 +158,10 @@
   .locked{color:#9ca3af;font-size:12px}
   @media(max-width:900px){.cards{grid-template-columns:repeat(2,1fr)}.scan{margin-left:0;width:100%}th:nth-child(6),td:nth-child(6),th:nth-child(7),td:nth-child(7){display:none}.grid2{grid-template-columns:1fr}.hire-form{grid-template-columns:1fr}}
   @media(max-width:640px){
+  .nav{flex:1 1 100%;min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+  .nav::-webkit-scrollbar{display:none}
+  .who{flex:0 0 auto}
+
     .wrap{padding:0 12px}
     .bar{height:auto;min-height:56px;flex-wrap:wrap;gap:8px 10px;padding:9px 0}
     .logo{width:30px;height:30px;font-size:16px}
@@ -207,6 +211,11 @@
     .card .v{font-size:20px}
     .lead-table td::before{flex-basis:60px}
   }
+.sv-empty{max-width:520px;margin:26px auto;padding:26px 22px;background:#fff;border:1px solid var(--line);border-radius:16px;text-align:center;box-shadow:var(--sh)}
+.sv-empty .sv-ico{font-size:30px;margin-bottom:6px}
+.sv-empty h3{margin:4px 0 6px}
+.sv-empty p{color:var(--muted);font-size:13.5px;line-height:1.6;margin:0 0 16px}
+.ct-val{cursor:pointer}
 </style>
 </head>
 <body>
@@ -216,6 +225,7 @@
   <nav class="nav">
     <button class="on" data-page="leads">Leads</button>
     <button data-page="agents">Digital Workers</button>
+    <button data-page="saved">My contacts</button>
     <button data-page="credits">Credits</button>
   </nav>
   <div id="authArea" class="who"></div>
@@ -287,6 +297,30 @@
       <div class="pager-btns" id="pager-btns"></div>
     </div>
     <div id="slot-app-leads-bottom" class="ad-slot" style="display:none;max-width:100%;overflow:hidden;margin:18px auto 0;text-align:center"></div>
+  </section>
+
+  <section class="page" id="page-saved">
+    <div class="hero"><div><h1>My contacts</h1><p>Every contact you have unlocked. Unlock once, keep forever — reopen, copy or export them any time without spending credits again.</p></div></div>
+    <div class="cards">
+      <div class="card"><div class="k">Unlocked leads</div><div class="v" id="sv-total">—</div><div class="s">kept forever</div></div>
+      <div class="card"><div class="k">Free unlocks used</div><div class="v" id="sv-free">—</div><div class="s">first 10 contacts are free</div></div>
+      <div class="card"><div class="k">Contacts saved</div><div class="v" id="sv-contacts">—</div><div class="s">email · phone · profile</div></div>
+    </div>
+    <div class="toolbar">
+      <input id="sv-q" class="search" placeholder="Search by company, country or signal…">
+      <button class="btn small" onclick="exportSaved()">Export CSV</button>
+      <button class="btn small" onclick="loadSaved()">Refresh</button>
+    </div>
+    <table class="lead-table">
+      <thead><tr><th>Company</th><th>Location</th><th>Contacts</th><th>Type</th><th>Unlocked</th><th></th></tr></thead>
+      <tbody id="sv-rows"><tr><td colspan="6" class="empty">Sign in to see your unlocked contacts.</td></tr></tbody>
+    </table>
+    <div id="sv-empty" class="sv-empty" style="display:none">
+      <div class="sv-ico">🔓</div>
+      <h3>No unlocked contacts yet</h3>
+      <p>Open any lead in the workspace and tap <b>Unlock</b> — the first 10 contacts are free. They will show up here permanently.</p>
+      <button class="btn primary" onclick="go('leads')">Browse leads</button>
+    </div>
   </section>
 
   <section class="page" id="page-agents">
@@ -374,6 +408,7 @@ let AUTH_MODE = 'login';
 function getToken(){ return localStorage.getItem(TOKEN_KEY)||''; }
 function setToken(t){ t ? localStorage.setItem(TOKEN_KEY,t) : localStorage.removeItem(TOKEN_KEY); }
 
+function debounceFn(fn,ms){let t;return function(){clearTimeout(t);t=setTimeout(fn,ms);};}
 function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('on'); setTimeout(()=>t.classList.remove('on'),2200); }
 
 async function api(path, opts={}){
@@ -854,7 +889,7 @@ async function checkout(plan){
     window.location.href = r.checkoutUrl;
   }catch(e){ toast('Checkout unavailable: '+e.message); }
 }
-const PAGES = ['leads','agents','credits','sources'];
+const PAGES = ['leads','saved','agents','credits','sources'];
 function pageFromUrl(){ return (location.hash||'').replace(/^#/,'') || 'leads'; }
 function activatePage(page){
   if(!PAGES.includes(page)) page='leads';
@@ -864,6 +899,7 @@ function activatePage(page){
   return page;
 }
 function refreshPageData(page){
+  if(page==='saved') loadSaved();
   if(page==='agents') loadAgents();
   if(page==='sources') loadSources();
   if(page==='credits') loadAccount();
@@ -877,6 +913,84 @@ function go(page){
 // Browser back/forward restores the tab too.
 window.addEventListener('hashchange',()=>refreshPageData(activatePage(pageFromUrl())));
 window.addEventListener('popstate',()=>refreshPageData(activatePage(pageFromUrl())));
+
+
+// ---------------- My contacts (unlocked leads) ----------------
+let SAVED = [], SAVED_USED = 0, SAVED_FREE = 10;
+
+async function loadSaved(){
+  if(!USER){
+    $('sv-rows').innerHTML = '<tr><td colspan="6" class="empty">Sign in to see your unlocked contacts.</td></tr>';
+    $('sv-empty').style.display='none';
+    return;
+  }
+  try{
+    const d = await api('/api/me/unlocked?limit=200&q='+encodeURIComponent($('sv-q').value||''));
+    SAVED = d.leads || [];
+    SAVED_USED = d.used || SAVED.length;
+    if(d.freeUnlocks!=null) SAVED_FREE = d.freeUnlocks;
+    renderSaved();
+  }catch(e){
+    $('sv-rows').innerHTML = '<tr><td colspan="6" class="empty">'+esc(e.message)+'</td></tr>';
+  }
+}
+
+function renderSaved(){
+  const total = SAVED.reduce((n,x)=>n+(x.contacts||[]).length,0);
+  $('sv-total').textContent = SAVED.length;
+  $('sv-free').textContent = Math.min(SAVED_USED, SAVED_FREE)+' / '+SAVED_FREE;
+  $('sv-contacts').textContent = total;
+  const has = SAVED.length>0;
+  $('sv-empty').style.display = has ? 'none' : 'block';
+  document.querySelector('#page-saved table').style.display = has ? '' : 'none';
+  if(!has){
+    $('sv-rows').innerHTML='';
+    return;
+  }
+  $('sv-rows').innerHTML = SAVED.map(x=>{
+    const ct = (x.contacts||[]).slice(0,3).map(c=>{
+      const isWeb=/Website/i.test(c.type||'');
+      const val = isWeb
+        ? `<a class="ext" href="${esc(c.value)}" target="_blank" rel="noopener">${esc(String(c.value).slice(0,34))}</a>`
+        : `<span class="ct-val" data-ct="${esc(c.value)}" onclick="event.stopPropagation();copyCt(this.dataset.ct)" title="Click to copy">${esc(String(c.value).slice(0,34))}</span>`;
+      return `<div class="ct"><span class="type">${esc(c.type||'—')}</span><span class="val">${val}</span></div>`;
+    }).join('') || '<span class="muted">No public contact</span>';
+    const more = (x.contacts||[]).length>3 ? `<div class="muted" style="font-size:11.5px">+${(x.contacts||[]).length-3} more</div>` : '';
+    return `<tr onclick="openLead(${x.id})">
+      <td data-label="Company"><b>${esc(x.co)}</b><div class="sub">${esc((x.snippet||'').slice(0,72))}${(x.snippet||'').length>72?'…':''}</div></td>
+      <td data-label="Location">${esc([x.country,x.region].filter(Boolean).join(' · ')||'—')}</td>
+      <td data-label="Contacts">${ct}${more}</td>
+      <td data-label="Type"><span class="cls ${esc(x.classification||'neutral')}">${esc(x.classification||'neutral')}</span></td>
+      <td data-label="Unlocked"><span class="muted">${esc(String(x.unlocked_at||'').slice(0,10))}</span></td>
+      <td class="row-act"><span class="link">Open →</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function copyCt(v){
+  const t=String(v);
+  if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(()=>toast('Copied: '+t)); }
+  else { const i=document.createElement('textarea'); i.value=t; document.body.appendChild(i); i.select(); document.execCommand('copy'); i.remove(); toast('Copied: '+t); }
+}
+
+function exportSaved(){
+  if(!SAVED.length){ toast('Nothing to export yet'); return; }
+  const head = ['Company','Country','Region','Signal','Type','Source','URL','Contact type','Contact value','Unlocked at'];
+  const lines = [head.join(',')];
+  SAVED.forEach(x=>{
+    const cs = (x.contacts||[]).length ? x.contacts : [{type:'',value:''}];
+    cs.forEach(c=>{
+      lines.push([x.co,x.country||'',x.region||'',x.signal||'',x.classification||'',x.source_name||'',x.intent_url||'',c.type||'',c.value||'',x.unlocked_at||'']
+        .map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(','));
+    });
+  });
+  const blob = new Blob([lines.join('\n')], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'leadsai-contacts-'+new Date().toISOString().slice(0,10)+'.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  toast('Exported '+SAVED.length+' leads');
+}
 
 async function loadSources(){
   try{
@@ -892,6 +1006,7 @@ async function loadSources(){
 }
 
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.page));
+if($('sv-q')) $('sv-q').addEventListener('input', debounceFn(loadSaved, 300));
 let timer;
 // Any filter change starts from page 1.
 $('q').oninput=()=>{ clearTimeout(timer); timer=setTimeout(()=>{ LEAD_PAGE=1; loadLeads(); },250); };

@@ -17,7 +17,7 @@ import {
   normalizeEmail, validEmail, hashPassword, verifyPassword,
   signToken, userFromRequest,
 } from './auth.js';
-import { decorateLeads, isUnlocked, unlockLead, FREE_UNLOCKS, EXCLUSIVE_DAYS } from './db_unlock.js';
+import { decorateLeads, isUnlocked, unlockLead, listUnlockedLeads, FREE_UNLOCKS, EXCLUSIVE_DAYS } from './db_unlock.js';
 import { sendVerifyCode, mailConfigured } from './email.js';
 import { issueCode, verifyCode } from './db_email_code.js';
 import { verifyTurnstile } from './turnstile.js';
@@ -288,6 +288,18 @@ async function handleApi(request, env, url) {
     };
     if (!ok) return jsonResponse({ ...base, contacts: [], primary_contact: null });
     return jsonResponse(base);
+  }
+
+  // The user's own contact book: every lead they have unlocked, contacts included.
+  if (path === '/api/me/unlocked' && method === 'GET') {
+    const user = await userFromRequest(request, env);
+    if (!user) return jsonResponse({ error: 'not authenticated' }, 401);
+    const r = await listUnlockedLeads(env.DB, user.id, {
+      q: url.searchParams.get('q') || '',
+      limit: url.searchParams.get('limit') || '40',
+      offset: url.searchParams.get('offset') || '0',
+    });
+    return jsonResponse(r);
   }
 
   if (path === '/api/account' && method === 'GET') {

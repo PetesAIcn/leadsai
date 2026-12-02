@@ -167,3 +167,59 @@ export async function unlockLead(db, uid, leadId) {
   await db.batch(ops);
   return { ok: true, already: false, creditsCharged, points: newPoints };
 }
+
+// List the leads a user has already unlocked (contacts included).
+// Unlock once, keep forever — so this is the user's own contact book.
+export async function listUnlockedLeads(db, uid, opts = {}) {
+  const limit = Math.min(Math.max(parseInt(opts.limit, 10) || 40, 1), 200);
+  const offset = Math.max(parseInt(opts.offset, 10) || 0, 0);
+  const q = String(opts.q || '').trim();
+
+  const conds = ['uc.user_id = ?'];
+  const args = [uid];
+  if (q) {
+    const like = '%' + q + '%';
+    conds.push('(l.co LIKE ? OR l.region LIKE ? OR l.country LIKE ? OR l.signal LIKE ? OR l.source_name LIKE ?)');
+    args.push(like, like, like, like, like);
+  }
+  const where = conds.join(' AND ');
+
+  const totalRow = await db.prepare(
+    `SELECT COUNT(*) AS c FROM unlocked_contacts uc JOIN leads l ON l.id = uc.lead_id WHERE ${where}`
+  ).bind(...args).first();
+  const total = totalRow?.c || 0;
+
+  const res = await db.prepare(
+    `SELECT l.*, uc.created_at AS unlocked_at, uc.charged,
+       (SELECT c.value FROM contacts c WHERE c.lead_id = l.id AND c.type IN ('Phone','Mobile','Email') LIMIT 1) AS primary_contact,
+       (SELECT COUNT(*) FROM contacts c WHERE c.lead_id = l.id) AS contact_count
+     FROM unlocked_contacts uc JOIN leads l ON l.id = uc.lead_id
+     WHERE ${where}
+     ORDER BY uc.created_at DESC, uc.lead_id DESC
+     LIMIT ? OFFSET ?`
+  ).bind(...args, limit, offset).all();
+
+  const rows = res.results || [];
+  if (rows.length) {
+    const ids = rows.map(r => r.id);
+    const ph = ids.map(() => '?').join(',');
+    const cs = await db.prepare(
+      `SELECT lead_id, type, value, src, status FROM contacts WHERE lead_id IN (${ph}) ORDER BY lead_id, id`
+    ).bind(...ids).all();
+    const byLead = new Map();
+    for (const c of (cs.results || [])) {
+      if (!byLead.has(c.lead_id)) byLead.set(c.lead_id, []);
+      byLead.get(c.lead_id).push(c);
+    }
+    for (const r of rows) {
+      r.contacts = byLead.get(r.id) || [];
+      r.unlocked = true;
+    }
+  }
+
+  const used = await db.prepare(
+    'SELECT COUNT(*) AS c FROM unlocked_contacts WHERE user_id = ?'
+  ).bind(uid).first();
+
+  return { leads: rows, total, limit, offset, used: used?.c || 0, freeUnlocks: FREE_UNLOCKS };
+}
