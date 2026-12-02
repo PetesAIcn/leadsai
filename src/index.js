@@ -18,6 +18,7 @@ import {
   signToken, userFromRequest,
 } from './auth.js';
 import { decorateLeads, isUnlocked, unlockLead, listUnlockedLeads, exclusiveInfoFor, FREE_UNLOCKS, EXCLUSIVE_DAYS } from './db_unlock.js';
+import { isAdmin } from './admin_auth.js';
 import { sendVerifyCode, mailConfigured } from './email.js';
 import { issueCode, verifyCode } from './db_email_code.js';
 import { verifyTurnstile } from './turnstile.js';
@@ -64,32 +65,6 @@ async function sourceStatus(db) {
     out.push({ source: s, last });
   }
   return out;
-}
-
-async function adminHmac(env, msg) {
-  const key = await crypto.subtle.importKey(
-    'raw', new TextEncoder().encode(env.ADMIN_KEY || ''),
-    { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']
-  );
-  const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(msg));
-  return btoa(String.fromCharCode(...new Uint8Array(sig)))
-    .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-}
-
-async function adminToken(env) {
-  const exp = Date.now() + 7 * 864e5;
-  return `${exp}.${await adminHmac(env, 'admin:' + exp)}`;
-}
-
-async function isAdmin(request, env) {
-  if (!env.ADMIN_KEY) return false;
-  const cookie = request.headers.get('cookie') || '';
-  const m = cookie.match(/(?:^|;\s*)la_admin=([^;]+)/);
-  if (!m) return false;
-  const [exp, sig] = decodeURIComponent(m[1]).split('.');
-  if (!exp || !sig) return false;
-  if (!Number.isFinite(Number(exp)) || Number(exp) < Date.now()) return false;
-  return sig === await adminHmac(env, 'admin:' + exp);
 }
 
 async function handleApi(request, env, url) {
@@ -265,26 +240,10 @@ async function handleApi(request, env, url) {
   }
 
   // ---- Admin console -------------------------------------------------------
-  // Cookie session signed with ADMIN_KEY (a worker secret). The login endpoint
-  // only compares the submitted key, so no password ever lives in the repo.
-  if (path === '/api/admin/login' && method === 'POST') {
-    let body = {};
-    try { body = await request.json(); } catch { /* empty */ }
-    const key = String(body.key || '');
-    if (!env.ADMIN_KEY) return jsonResponse({ error: 'admin is not configured' }, 503);
-    if (key !== env.ADMIN_KEY) return jsonResponse({ error: 'wrong key' }, 401);
-    const token = await adminToken(env);
-    return jsonResponse({ ok: true }, 200, {
-      'set-cookie': `la_admin=${token}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=604800`,
-    });
-  }
-
-  if (path === '/api/admin/logout' && method === 'POST') {
-    return jsonResponse({ ok: true }, 200, {
-      'set-cookie': 'la_admin=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0',
-    });
-  }
-
+  // Access is enforced in front of both /admin and /api/admin by Cloudflare
+  // Access (application "LeadsAI Admin", allow-list: onepete@qq.com only).
+  // Here we re-verify the signed Access JWT so a request that reaches the Worker
+  // without passing Access is still rejected.
   if (path === '/api/admin/overview' && method === 'GET') {
     if (!(await isAdmin(request, env))) return jsonResponse({ error: 'unauthorized' }, 401);
     const [stats, list] = await Promise.all([

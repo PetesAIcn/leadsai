@@ -38,3 +38,5 @@ DEFAULT_LIMIT = "40"
 # Verified sender. Until leadsai.cc is verified in Resend, switch to:
 #   EMAIL_FROM = "LeadsAI <onboarding@resend.dev>"
 EMAIL_FROM = "LeadsAI <ai@leadsai.cc>"
+# /admin has no in-app password: the only gate is Cloudflare Access (email OTP).
+ADMIN_EMAIL = "onepete@qq.com"

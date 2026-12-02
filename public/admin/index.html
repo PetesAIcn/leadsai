@@ -66,15 +66,15 @@ td.mail{word-break:break-all}
       <div class="logo">L</div>
       <h1>Operations<small>leadsai.cc · internal</small></h1>
     </div>
-    <button class="btn" id="out" hidden>Sign out</button>
+    <a class="btn" id="out" href="https://lingering-cloud-a2df.cloudflareaccess.com/cdn-cgi/access/logout" hidden>Sign out</a>
   </header>
 
-  <div class="card login" id="login">
-    <h2>Admin access</h2>
-    <p>Enter the operations key. The session is stored in an HttpOnly cookie for 7 days.</p>
-    <input type="password" id="key" placeholder="Admin key" autocomplete="off">
+  <div class="card login" id="blocked" hidden>
+    <h2>Access required</h2>
+    <p>This console is protected by Cloudflare Access. Your session expired or this mailbox is not on the allow-list.</p>
+    <p style="margin-bottom:0">Allowed account: <b>onepete@qq.com</b></p>
     <div style="height:12px"></div>
-    <button class="btn primary" id="go" style="width:100%">Sign in</button>
+    <button class="btn primary" id="again" style="width:100%">Sign in with email code</button>
   </div>
 
   <div id="panel" hidden>
@@ -126,6 +126,8 @@ const ago = s => {
 
 async function api(path, opts){
   const r = await fetch(path, {credentials:'same-origin', ...opts});
+  const type = r.headers.get('content-type') || '';
+  if(!type.includes('json')) throw new Error('unauthorized');
   const j = await r.json().catch(()=>({}));
   if(!r.ok) throw new Error(j.error || ('HTTP '+r.status));
   return j;
@@ -170,24 +172,14 @@ async function load(){
     TOTAL = d.total || 0;
     renderStats(d.stats || {users:0});
     renderRows(d.users || []);
-    $('#login').hidden = true; $('#panel').hidden = false; $('#out').hidden = false;
+    $('#blocked').hidden = true; $('#panel').hidden = false; $('#out').hidden = false;
   }catch(e){
-    if(/unauthorized|401/.test(e.message)){ $('#login').hidden=false; $('#panel').hidden=true; $('#out').hidden=true; }
+    if(/unauthorized|401/.test(e.message)){ $('#blocked').hidden=false; $('#panel').hidden=true; $('#out').hidden=true; }
     else toast(e.message);
   }finally{ BUSY = false; }
 }
 
-$('#go').onclick = async () => {
-  const key = $('#key').value.trim();
-  if(!key) return;
-  $('#go').disabled = true;
-  try{ await api('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key})});
-    $('#key').value=''; await load(); toast('Signed in');
-  }catch(e){ toast(e.message === 'wrong key' ? 'Wrong key' : e.message); }
-  finally{ $('#go').disabled = false; }
-};
-$('#key').addEventListener('keydown', e=>{ if(e.key==='Enter') $('#go').click(); });
-$('#out').onclick = async ()=>{ await api('/api/admin/logout',{method:'POST'}).catch(()=>{}); location.reload(); };
+$('#again').onclick = ()=>location.reload();
 $('#reload').onclick = ()=>load();
 $('#prev').onclick = ()=>{ if(OFF>0){ OFF-=PAGE; load(); } };
 $('#next').onclick = ()=>{ if(OFF+PAGE<TOTAL){ OFF+=PAGE; load(); } };
