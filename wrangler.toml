@@ -3,6 +3,11 @@ main = "src/index.js"
 compatibility_date = "2026-11-30"
 compatibility_flags = ["nodejs_compat"]
 
+# Fails the build on syntax errors or imports pointing at files that were never
+# committed, before wrangler bundles. Runs on Workers Builds too.
+[build]
+command = "node scripts/check-imports.mjs"
+
 # Static English SPA; unmatched routes fall through to the Worker.
 [assets]
 directory = "./public"

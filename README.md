@@ -99,6 +99,18 @@ Secrets are supplied via `wrangler secret put` / `.dev.vars` — never committed
 
 ---
 
+## Deploy
+
+`main` is the source of truth. Every push is built and shipped by **Cloudflare Workers Builds** — there is no manual deploy step:
+
+```bash
+git push origin main   # → Workers Builds → production
+```
+
+Each build first runs `scripts/check-imports.mjs` (wired via `[build]` in `wrangler.toml`), so a syntax error or an import pointing at a file that was never committed fails the build instead of silently leaving production on the previous version. `npm run deploy` still works for a manual deploy, but production should stay driven from `main` so the live version always maps to a commit.
+
+---
+
 ## License
 
 [MIT](LICENSE) · © 2026 PetesAIcn
