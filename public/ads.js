@@ -97,6 +97,12 @@
 
       el.style.display = 'block';
       el.innerHTML = code;
+      // Hide the slot if the network has no fill (avoids a blank band on the page).
+      if (el._fillTimer) clearTimeout(el._fillTimer);
+      el._fillTimer = setTimeout(function () {
+        var ifr = el.querySelector('iframe');
+        if (!ifr || ifr.offsetHeight < 10) { el.style.display = 'none'; }
+      }, 5000);
       // innerHTML-inserted scripts do not execute; recreate each node.
       var scripts = el.querySelectorAll('script');
       for (var i = 0; i < scripts.length; i++) {
