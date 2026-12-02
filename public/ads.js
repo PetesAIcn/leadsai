@@ -77,6 +77,54 @@
     return (mobile ? (entry.mobile || entry.desktop) : (entry.desktop || entry.mobile)) || '';
   }
 
+  var FB_KEY = 'leadsai_fb_until';
+
+  function fallbackCSS() {
+    if (document.getElementById('lsfb-css')) return;
+    var st = document.createElement('style');
+    st.id = 'lsfb-css';
+    st.textContent =
+      '.lsfb{position:relative;display:flex;align-items:center;justify-content:center;gap:14px;' +
+      'flex-wrap:wrap;text-align:left;padding:13px 34px 13px 16px;border:1px solid #dbe6fb;' +
+      'border-radius:14px;background:linear-gradient(180deg,#f7faff,#eef4ff)}' +
+      '.lsfb-t{display:flex;flex-direction:column;gap:3px;max-width:600px}' +
+      '.lsfb-t strong{font:700 14.5px/1.35 inherit;color:#12203a}' +
+      '.lsfb-t span{font:400 12.5px/1.5 inherit;color:#5b6b85}' +
+      '.lsfb-a{display:inline-block;background:#1f4fd8;color:#fff;padding:9px 15px;border-radius:10px;' +
+      'font:700 13px/1 inherit;text-decoration:none;white-space:nowrap}' +
+      '.lsfb-a:hover{background:#1a43b8;text-decoration:none;color:#fff}' +
+      '.lsfb-x{position:absolute;top:5px;right:7px;border:0;background:none;color:#93a1b8;' +
+      'font:400 15px/1 inherit;cursor:pointer;padding:3px}' +
+      '@media(max-width:640px){.lsfb{flex-direction:column;align-items:stretch;gap:10px}' +
+      '.lsfb-a{text-align:center}}';
+    document.head.appendChild(st);
+  }
+
+  function mountFallback(el) {
+    var until = 0;
+    try { until = Number(localStorage.getItem(FB_KEY) || 0); } catch (e) { /* private mode */ }
+    if (until > Date.now()) { el.style.display = 'none'; el.innerHTML = ''; return; }
+    fallbackCSS();
+    el.innerHTML =
+      '<div class="lsfb">' +
+        '<div class="lsfb-t">' +
+          '<strong>20 free sample pages — no sign-up needed</strong>' +
+          '<span>Real EU tenders and hiring signals, one row at a time, every record linked to its public source.</span>' +
+        '</div>' +
+        '<a class="lsfb-a" href="/leads/">See the samples &rarr;</a>' +
+        '<button class="lsfb-x" type="button" aria-label="Dismiss">&times;</button>' +
+      '</div>';
+    el.style.display = 'block';
+    var x = el.querySelector('.lsfb-x');
+    if (x) {
+      x.onclick = function () {
+        el.style.display = 'none';
+        el.innerHTML = '';
+        try { localStorage.setItem(FB_KEY, String(Date.now() + 86400000)); } catch (e) { /* ignore */ }
+      };
+    }
+  }
+
   function debounce(fn, ms) {
     var t = null;
     return function () {
@@ -102,12 +150,14 @@
 
       el.style.display = 'block';
       el.innerHTML = code;
-      // Hide the slot if the network has no fill (avoids a blank band on the page).
+      // If the network has no fill (typical for CN traffic on Adsterra), swap the
+      // empty slot for our own sample-library promo instead of leaving a blank band.
       if (el._fillTimer) clearTimeout(el._fillTimer);
       el._fillTimer = setTimeout(function () {
         var ifr = el.querySelector('iframe');
-        if (!ifr || ifr.offsetHeight < 10) { el.style.display = 'none'; }
-      }, 5000);
+        if (ifr && ifr.offsetHeight >= 10) return;
+        mountFallback(el);
+      }, 6000);
       // innerHTML-inserted scripts do not execute; recreate each node.
       var scripts = el.querySelectorAll('script');
       for (var i = 0; i < scripts.length; i++) {
