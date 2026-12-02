@@ -23,6 +23,7 @@ import { issueCode, verifyCode } from './db_email_code.js';
 import { verifyTurnstile } from './turnstile.js';
 import { createCheckoutSession, verifyWebhook } from './waffo.js';
 import { getStage, setStage, stagesFor, normalizeStage, ensureStageTable, STAGES } from './db_stage.js';
+import { adminStats, adminUsers } from './admin.js';
 import { grabTed } from './sources/ted.js';
 import { grabGreenhouse } from './sources/greenhouse.js';
 import { grabRemoteOk } from './sources/remoteok.js';
@@ -63,6 +64,32 @@ async function sourceStatus(db) {
     out.push({ source: s, last });
   }
   return out;
+}
+
+async function adminHmac(env, msg) {
+  const key = await crypto.subtle.importKey(
+    'raw', new TextEncoder().encode(env.ADMIN_KEY || ''),
+    { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']
+  );
+  const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(msg));
+  return btoa(String.fromCharCode(...new Uint8Array(sig)))
+    .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+async function adminToken(env) {
+  const exp = Date.now() + 7 * 864e5;
+  return `${exp}.${await adminHmac(env, 'admin:' + exp)}`;
+}
+
+async function isAdmin(request, env) {
+  if (!env.ADMIN_KEY) return false;
+  const cookie = request.headers.get('cookie') || '';
+  const m = cookie.match(/(?:^|;\s*)la_admin=([^;]+)/);
+  if (!m) return false;
+  const [exp, sig] = decodeURIComponent(m[1]).split('.');
+  if (!exp || !sig) return false;
+  if (!Number.isFinite(Number(exp)) || Number(exp) < Date.now()) return false;
+  return sig === await adminHmac(env, 'admin:' + exp);
 }
 
 async function handleApi(request, env, url) {
@@ -235,6 +262,40 @@ async function handleApi(request, env, url) {
       created = true;
     }
     return jsonResponse({ ok: true, id: user.id, email: user.email, created });
+  }
+
+  // ---- Admin console -------------------------------------------------------
+  // Cookie session signed with ADMIN_KEY (a worker secret). The login endpoint
+  // only compares the submitted key, so no password ever lives in the repo.
+  if (path === '/api/admin/login' && method === 'POST') {
+    let body = {};
+    try { body = await request.json(); } catch { /* empty */ }
+    const key = String(body.key || '');
+    if (!env.ADMIN_KEY) return jsonResponse({ error: 'admin is not configured' }, 503);
+    if (key !== env.ADMIN_KEY) return jsonResponse({ error: 'wrong key' }, 401);
+    const token = await adminToken(env);
+    return jsonResponse({ ok: true }, 200, {
+      'set-cookie': `la_admin=${token}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=604800`,
+    });
+  }
+
+  if (path === '/api/admin/logout' && method === 'POST') {
+    return jsonResponse({ ok: true }, 200, {
+      'set-cookie': 'la_admin=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0',
+    });
+  }
+
+  if (path === '/api/admin/overview' && method === 'GET') {
+    if (!(await isAdmin(request, env))) return jsonResponse({ error: 'unauthorized' }, 401);
+    const [stats, list] = await Promise.all([
+      adminStats(env.DB),
+      adminUsers(env.DB, {
+        q: url.searchParams.get('q') || '',
+        limit: url.searchParams.get('limit') || '50',
+        offset: url.searchParams.get('offset') || '0',
+      }),
+    ]);
+    return jsonResponse({ stats, ...list });
   }
 
   if (path === '/api/stats' && method === 'GET') {
@@ -493,6 +554,10 @@ function withAssetHeaders(res, pathname) {
     // Kept at 60s (no purge API on this token) so edits still go live within a minute.
     h.set('cache-control', 'public, max-age=60, stale-while-revalidate=120');
     if (pathname.startsWith('/app/')) h.set('x-robots-tag', 'noindex, nofollow');
+    if (pathname.startsWith('/admin')) {
+      h.set('cache-control', 'no-store');
+      h.set('x-robots-tag', 'noindex, nofollow');
+    }
   } else if (pathname === '/security.txt' || pathname === '/robots.txt' || pathname === '/.well-known/security.txt') {
     // Small plain-text files change without a filename hash; a long immutable
     // TTL here once pinned a stale security.txt at the edge.
