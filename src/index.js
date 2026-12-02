@@ -466,8 +466,9 @@ function withAssetHeaders(res, pathname) {
 
   const ct = String(h.get('content-type') || '').toLowerCase();
   if (ct.includes('text/html')) {
-    // Do not let the edge keep an old HTML copy: the API token cannot purge cache.
-    h.set('cache-control', 'no-store');
+    // Short edge cache: repeat page loads skip the Worker and D1 entirely.
+    // Kept at 60s (no purge API on this token) so edits still go live within a minute.
+    h.set('cache-control', 'public, max-age=60, stale-while-revalidate=120');
     if (pathname.startsWith('/app/')) h.set('x-robots-tag', 'noindex, nofollow');
   } else if (pathname === '/security.txt' || pathname === '/robots.txt' || pathname === '/.well-known/security.txt') {
     // Small plain-text files change without a filename hash; a long immutable
