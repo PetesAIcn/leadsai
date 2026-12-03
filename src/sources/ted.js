@@ -58,7 +58,12 @@ async function grabTedSingle({ limit = 100, keyword = 'food', days = 90 } = {}) 
     const buyer = firstLang(n['buyer-name']);
     const title = multilingual(n['notice-title']);
     if (!pub || !buyer) continue;
-    const country = clean(n['buyer-country']);
+    const country = firstValue(n['buyer-country']);
+    // TED puts every joint buyer on one notice. Keep the lead readable: name the
+    // first buyer, but say how many organisations are behind the notice.
+    const buyerCount = Array.isArray(n['buyer-name'])
+      ? n['buyer-name'].filter((v) => firstLang(v)).length
+      : 1;
     const value = num(n['total-value']);
     const currency = clean(n['total-value-cur']);
     const deadline = clean(String(n['deadline'] || '')).slice(0, 10);
@@ -90,7 +95,7 @@ async function grabTedSingle({ limit = 100, keyword = 'food', days = 90 } = {}) 
       signal: 'Public procurement notice',
       date: today(),
       intentUrl: `ted://notice/${pub}`,
-      snippet: truncate(`${buyer} | ${country || 'EU'} | ${parts.join(' · ')}`),
+      snippet: truncate(`${buyer} | ${country || 'EU'}${buyerCount > 1 ? ` | ${buyerCount} joint buyers` : ''} | ${parts.join(' · ')}`),
       source_name: 'TED',
       score: 82,
       tier: 'actionable',
