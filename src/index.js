@@ -547,6 +547,13 @@ export default {
       url.hostname = 'leadsai.cc';
       return Response.redirect(url.toString(), 301);
     }
+    // /pricing is a common URL people try to guess. The pricing block lives on
+    // the homepage as #pricing, so send anyone who lands here straight to it.
+    if (url.pathname === '/pricing' || url.pathname === '/pricing/') {
+      url.pathname = '/';
+      url.hash = '#pricing';
+      return Response.redirect(url.toString(), 301);
+    }
 
     try {
       // Cloudflare Worker static assets may skip dotfiles; serve security.txt
