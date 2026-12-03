@@ -57,22 +57,22 @@
     var st = document.createElement('style');
     st.id = STYLE_ID;
     st.textContent =
-      '.ls-sp{position:relative;display:flex;align-items:center;gap:16px;flex-wrap:wrap;' +
+      '.ls-sp{position:relative;display:grid;grid-template-columns:1fr auto;align-items:center;gap:18px;' +
       'max-width:728px;margin:26px auto 30px;padding:14px 40px 14px 18px;' +
       'border:1px solid #dfe6f3;border-radius:14px;background:linear-gradient(180deg,#f8faff,#f1f5fd);' +
       'text-align:left;font:inherit}' +
       '.ls-sp .ls-sp-label{position:absolute;top:-9px;left:14px;font:700 9.5px/1 inherit;letter-spacing:.09em;' +
       'text-transform:uppercase;color:#8d9ab1;background:#fff;padding:3px 7px;border:1px solid #e3e9f4;border-radius:5px}' +
-      '.ls-sp .ls-sp-txt{display:flex;flex-direction:column;gap:4px;flex:1 1 320px;min-width:0}' +
+      '.ls-sp .ls-sp-txt{display:flex;flex-direction:column;gap:4px;min-width:0}' +
       '.ls-sp .ls-sp-brand{font:600 11px/1.2 inherit;letter-spacing:.02em;color:#6d7b93}' +
       '.ls-sp .ls-sp-title{font:700 15px/1.35 inherit;color:#12203a;margin:0}' +
-      '.ls-sp .ls-sp-desc{font:400 12.5px/1.55 inherit;color:#5b6b85;margin:0;max-width:520px}' +
+      '.ls-sp .ls-sp-desc{font:400 12.5px/1.55 inherit;color:#5b6b85;margin:0}' +
       '.ls-sp .ls-sp-cta{flex:0 0 auto;display:inline-block;background:#1f4fd8;color:#fff;' +
       'padding:10px 16px;border-radius:10px;font:700 13px/1 inherit;text-decoration:none;white-space:nowrap}' +
       '.ls-sp .ls-sp-cta:hover{background:#1a43b8;color:#fff;text-decoration:none}' +
       '.ls-sp .ls-sp-x{position:absolute;top:6px;right:8px;border:0;background:none;color:#9aa6bb;' +
       'font:400 15px/1 inherit;cursor:pointer;padding:4px}' +
-      '@media(max-width:640px){.ls-sp{flex-direction:column;align-items:stretch;gap:11px;padding:16px 36px 16px 16px}' +
+      '@media(max-width:640px){.ls-sp{grid-template-columns:1fr;align-items:stretch;gap:11px;padding:16px 36px 16px 16px}' +
       '.ls-sp .ls-sp-cta{text-align:center}}';
     document.head.appendChild(st);
   }
