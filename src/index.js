@@ -521,9 +521,6 @@ function withAssetHeaders(res, pathname) {
     // Small plain-text files change without a filename hash; a long immutable
     // TTL here once pinned a stale security.txt at the edge.
     h.set('cache-control', 'public, max-age=600');
-  } else if (pathname === '/ads.js') {
-    // Ad codes change without a filename hash; never pin this file at the edge.
-    h.set('cache-control', 'public, max-age=0, must-revalidate');
   } else if (STATIC_ASSET_RE.test(pathname)) {
     h.set('cache-control', 'public, max-age=31536000, immutable');
   } else {
