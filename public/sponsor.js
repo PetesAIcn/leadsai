@@ -112,7 +112,7 @@
     if (dismissed(slot)) { el.style.display = 'none'; return; }
 
     css();
-    el.style.display = 'block';
+    el.style.display = '';  // let .ls-sp own the layout (grid)
     el.className = 'ls-sp';
 
     var label = document.createElement('span');
