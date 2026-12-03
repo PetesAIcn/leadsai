@@ -35,6 +35,36 @@ export function multilingual(value) {
   return '';
 }
 
+// Same language-preference logic as multilingual(), but returns only the first
+// available value instead of joining every translation. Use for proper nouns
+// (buyer / organisation names) where "Name EN / Name FR / Name DE" would turn a
+// short label into a 300-character string.
+export function firstLang(value) {
+  if (value == null) return '';
+  if (typeof value === 'string') return clean(value);
+  if (Array.isArray(value)) {
+    for (const v of value) {
+      const got = firstLang(v);
+      if (got) return got;
+    }
+    return '';
+  }
+  if (typeof value === 'object') {
+    const order = ['eng', 'mul', 'en', 'fra', 'deu', 'spa', 'ita'];
+    for (const k of order) {
+      if (value[k] != null) {
+        const v = firstLang(value[k]);
+        if (v) return v;
+      }
+    }
+    for (const k of Object.keys(value)) {
+      const v = firstLang(value[k]);
+      if (v) return v;
+    }
+  }
+  return '';
+}
+
 export function num(value) {
   if (value == null || value === '') return '';
   const n = Number(value);

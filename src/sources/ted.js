@@ -2,7 +2,7 @@
 // Free, keyless JSON API: POST https://api.ted.europa.eu/v3/notices/search
 // Docs: https://docs.ted.europa.eu/api/latest
 
-import { clean, multilingual, num, today, fetchJson, truncate, isRoleMailbox } from '../utils.js';
+import { clean, firstLang, multilingual, num, today, fetchJson, truncate, isRoleMailbox } from '../utils.js';
 
 function firstValue(v) {
   if (Array.isArray(v)) return clean(v.find(Boolean) || '');
@@ -55,7 +55,7 @@ async function grabTedSingle({ limit = 100, keyword = 'food', days = 90 } = {}) 
   const leads = [];
   for (const n of notices) {
     const pub = clean(n['publication-number']);
-    const buyer = multilingual(n['buyer-name']);
+    const buyer = firstLang(n['buyer-name']);
     const title = multilingual(n['notice-title']);
     if (!pub || !buyer) continue;
     const country = clean(n['buyer-country']);
