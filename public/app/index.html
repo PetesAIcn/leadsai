@@ -825,7 +825,7 @@ async function openLead(id){
     const blocked = !x.unlocked && x.exclusiveByOther && !x.exclusiveMine;
     let contacts;
     if(x.unlocked){
-      contacts = (x.contacts||[]).map(c=>{
+      contacts = publicContacts(x.contacts).map(c=>{
           const isWeb = /Website/i.test(c.type||'');
           const val = isWeb ? `<a class="ext" href="${esc(c.value)}" target="_blank" rel="noopener">${esc(c.value)}</a>` : esc(c.value);
           return `<div class="ct"><span class="type">${esc(c.type)}</span><span class="val">${val}</span></div>`;
@@ -1041,6 +1041,19 @@ async function loadSaved(){
   }
 }
 
+// Only organisation-level contact types are displayed or exported: a role
+// mailbox, a switchboard number or an official website. Legacy rows created
+// before the ingestion filter (e.g. profile or social links) are dropped here
+// so the workspace and the CSV always match the published field policy.
+const PUBLIC_CT = ['email', 'phone', 'website'];
+function publicContacts(cs){
+  const ok = PUBLIC_CT || ['email', 'phone', 'website'];
+  return (cs || []).filter(function(c){
+    var t = String((c && c.type) || '').trim().toLowerCase();
+    return ok.indexOf(t) !== -1;
+  });
+}
+
 function renderSaved(){
   const stages = ['New','Contacted','Qualified','Won'];
   const cnt = SAVED_COUNTS || {};
@@ -1049,7 +1062,7 @@ function renderSaved(){
     const on = SAVED_STAGE === st ? ' on' : '';
     return `<button class="fchip${on}" data-st="${st}" onclick="setSavedStage('${st}')"><b>${n}</b><span>${st}</span></button>`;
   }).join('') + `<button class="fchip clear${SAVED_STAGE===''?' on':''}" onclick="setSavedStage('')">All · ${SAVED.length}</button>`;
-  const total = SAVED.reduce((n,x)=>n+(x.contacts||[]).length,0);
+  const total = SAVED.reduce((n,x)=>n+publicContacts(x.contacts).length,0);
   $('sv-total').textContent = SAVED.length;
   $('sv-free').textContent = Math.min(SAVED_USED, SAVED_FREE)+' / '+SAVED_FREE;
   $('sv-contacts').textContent = total;
@@ -1063,7 +1076,8 @@ function renderSaved(){
   }
   const rows = SAVED_STAGE ? SAVED.filter(x=>(x.stage||'New')===SAVED_STAGE) : SAVED;
   $('sv-rows').innerHTML = rows.map(x=>{
-    const ct = (x.contacts||[]).slice(0,3).map(c=>{
+    const pc = publicContacts(x.contacts);
+    const ct = pc.slice(0,3).map(c=>{
       const raw = String(c.value||'');
       const isWeb = /Website|LinkedIn|Profile|Site/i.test(c.type||'') || /^https?:\/\//i.test(raw);
       const val = isWeb
@@ -1071,7 +1085,7 @@ function renderSaved(){
         : `<span class="ct-val" data-ct="${esc(c.value)}" onclick="event.stopPropagation();copyCt(this.dataset.ct)" title="Click to copy">${esc(String(c.value).slice(0,34))}</span>`;
       return `<div class="ct"><span class="type">${esc(c.type||'—')}</span><span class="val">${val}</span></div>`;
     }).join('') || '<span class="muted">No public contact</span>';
-    const more = (x.contacts||[]).length>3 ? `<div class="muted" style="font-size:11.5px">+${(x.contacts||[]).length-3} more</div>` : '';
+    const more = pc.length>3 ? `<div class="muted" style="font-size:11.5px">+${pc.length-3} more</div>` : '';
     return `<tr onclick="openLead(${x.id})">
       <td data-label="Company"><b>${esc(x.co)}</b><div class="sub">${esc((x.snippet||'').slice(0,72))}${(x.snippet||'').length>72?'…':''}</div></td>
       <td data-label="Location">${esc([x.country,x.region].filter(Boolean).join(' · ')||'—')}</td>
@@ -1110,7 +1124,8 @@ function exportSaved(){
   const head = ['Company','Country','Region','Signal','Type','Source','URL','Contact type','Contact value','Unlocked at'];
   const lines = [head.join(',')];
   SAVED.forEach(x=>{
-    const cs = (x.contacts||[]).length ? x.contacts : [{type:'',value:''}];
+    const pc = publicContacts(x.contacts);
+    const cs = pc.length ? pc : [{type:'',value:''}];
     cs.forEach(c=>{
       lines.push([x.co,x.country||'',x.region||'',x.signal||'',x.classification||'',x.source_name||'',x.intent_url||'',c.type||'',c.value||'',x.unlocked_at||'']
         .map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(','));
