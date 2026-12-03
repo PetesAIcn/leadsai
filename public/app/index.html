@@ -803,12 +803,16 @@ async function saveStage(id, stage){
 const leadCache = new Map();
 async function openLead(id){
   const hit = leadCache.get(id);
+  // Locks the page behind the drawer exactly once, whether the lead is cached
+  // or has to be fetched first (the cold path locks early to cover the loader).
+  let lockedScroll = false;
   try{
     let x = (hit && Date.now()-hit.t < 30000) ? hit.data : null;
     if (!x) {
       $('sheet').innerHTML = `<button class="close" onclick="closeDrawer()">×</button><div class="ldr"><div class="spin"></div><span>Loading this lead…</span></div>`;
       $('drawer').classList.add('on');
       lockBodyScroll(true);
+      lockedScroll = true;
       x = await api('/api/leads/'+id);
       leadCache.set(id, { t: Date.now(), data: x });
     }
@@ -869,10 +873,18 @@ async function openLead(id){
       <div class="sec"><h3>Summary</h3><div class="evidence">${esc(x.snippet)}</div></div>
       <div class="sec"><h3>Public contact</h3>${contacts}</div>`;
     $('drawer').classList.add('on');
-    lockBodyScroll(true);
+    if(!lockedScroll) lockBodyScroll(true);
   }catch(e){ toast(e.message); }
 }
-function closeDrawer(){ $('drawer').classList.remove('on'); lockBodyScroll(false); }
+function closeDrawer(){
+  $('drawer').classList.remove('on');
+  // Safety valve: if any earlier code path leaked a lock, closing the only
+  // visible overlay must give scrolling back. Auth keeps its own lock while open.
+  if(!$('authMask').classList.contains('on')){
+    _scrollLocks = 1;
+    lockBodyScroll(false);
+  }
+}
 
 // Freeze the page behind overlays so wheel/touch scrolling stays inside them.
 // Reference-counted so overlapping overlays (e.g. auth opened from the drawer)
