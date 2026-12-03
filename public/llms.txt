@@ -11,8 +11,11 @@
 - Free start: every new workspace receives 100 welcome credits
 - Contact unlocks: the first 10 contact reveals are free; after that each contact costs 1 credit
 - Digital workers: users create their own workers from keywords and target countries; no worker is pre-created for a new account
-- Data sources: EU TED public procurement notices, Greenhouse career pages, RemoteOK job boards and OpenStreetMap business listings
+- Data sources: EU TED public procurement notices, Greenhouse career pages, RemoteOK job boards and Ashby career pages (four sources, all free and publicly accessible)
 - Lead types: buyer signals, business prospects, hiring signals and neutral records
+- Contact fields after unlocking: organisation name, country, sector, institutional role email (procurement@, info@), office switchboard number, official website, plus source link, publication date and notice or job ID
+- Never provided: personal mobile numbers, private mailboxes of named individuals, personal social accounts or profile pages, home addresses and dates of birth. A named person appears only when the published notice itself signs them, and then only name and job title as published
+- Export CSV: the same columns as above; no personal contact data, no mailing list
 - Payment processor: Waffo Pancake
 - Support and privacy contact: ai@leadsai.cc
 

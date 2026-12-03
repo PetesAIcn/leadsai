@@ -100,6 +100,16 @@
         },
         {
           "@type": "Question",
+          "name": "What exactly do I get when I spend a credit on a contact?",
+          "acceptedAnswer": { "@type": "Answer", "text": "A business-level contact record: the organisation's role inbox (procurement@, tenders@, info@), its switchboard office number, its official website, plus the source link, publication date and notice or job ID. We never return personal mobile numbers, private mailboxes of named individuals or social handles. A named person appears only when the public notice signs them, and then only the name and job title as published." }
+        },
+        {
+          "@type": "Question",
+          "name": "What does Export CSV contain?",
+          "acceptedAnswer": { "@type": "Answer", "text": "The columns you already unlocked: company, country, sector, role email, office phone, website, source URL, notice ID, published date and signal. No extra fields and no personal contact data. Bulk unsolicited email marketing or resale of the file is prohibited by our Terms." }
+        },
+        {
+          "@type": "Question",
           "name": "How does contact unlocking work?",
           "acceptedAnswer": { "@type": "Answer", "text": "You can browse every lead's company, signal and source for free. Your first 10 contact reveals are on us — after that, each contact you unlock costs 1 credit. Unlocked contacts stay available in your workspace permanently, and you are never charged twice for the same lead." }
         },
@@ -480,7 +490,7 @@ footer{background:#0b1424;color:#93a3bb;padding:44px 0 26px;font-size:13.5px}
   </div>
   <div class="cards">
     <div class="card"><div class="ic">🔍</div><h3>Global lead discovery</h3><p>Search and filter qualified companies and buyers across countries, signals and industries in one workspace.</p></div>
-    <div class="card"><div class="ic">📞</div><h3>Verified public contacts</h3><p>Reach decision-makers with phone numbers, emails and websites collected from public, published sources.</p></div>
+    <div class="card"><div class="ic">📞</div><h3>Institutional contacts</h3><p>The organisation's role inbox (procurement@, tenders@, info@), its switchboard number and its official website — taken from the published record itself. No personal mobile numbers, private mailboxes or social handles.</p></div>
     <div class="card"><div class="ic">🧠</div><h3>Signal classification</h3><p>Leads are automatically scored and typed — buyer signals, business prospects and hiring intent — so you work the hottest ones first.</p></div>
     <div class="card"><div class="ic">🤖</div><h3>Digital workers</h3><p>Hire focused AI workers for a target market. Each one mines the shared pool against your own keywords and countries.</p></div>
     <div class="card"><div class="ic">🔄</div><h3>Automatic daily scans</h3><p>Scheduled jobs refresh the pool every day from all four sources. Wake up to a fresh set of opportunities, not an empty inbox.</p></div>
@@ -573,7 +583,7 @@ footer{background:#0b1424;color:#93a3bb;padding:44px 0 26px;font-size:13.5px}
     <div class="txt">
       <div class="eyebrow">Data sources</div>
       <h2>Only published, public sources</h2>
-      <p class="lead">We do not buy private contact databases or resell scraped personal data. Everything starts from records that are already public.</p>
+      <p class="lead">We do not buy private contact databases or resell scraped personal data. Everything starts from records that are already public, and we only keep the organisation-level contact data those records contain.</p>
       <ul style="margin:18px 0 0;padding-left:20px;color:#374151;font-size:14px;line-height:1.9">
         <li><strong>EU TED</strong> — official EU public procurement notices, with CPV category, buyer and deadline.</li>
         <li><strong>Greenhouse</strong> — public company career pages, for hiring intent.</li>
@@ -596,6 +606,54 @@ footer{background:#0b1424;color:#93a3bb;padding:44px 0 26px;font-size:13.5px}
   </div>
 </div></section>
 
+<section class="block" id="fields"><div class="wrap">
+  <div class="center">
+    <div class="eyebrow">Contact fields</div>
+    <h2>Exactly what one credit unlocks</h2>
+    <p class="lead">A contact here is a business record, not a personal profile. The workspace, "My contacts" and the CSV export all carry the same field set — nothing extra is added at export time.</p>
+  </div>
+  <div class="cards">
+    <div class="card"><div class="ic">✅</div><h3>What you receive</h3>
+      <ul style="margin:10px 0 0;padding-left:18px;font-size:13.5px;line-height:1.85;color:#4b5563">
+        <li><strong>Organisation</strong> — name, country and sector (CPV or category where published)</li>
+        <li><strong>Institutional role email</strong> — a generic company mailbox such as procurement@, tenders@, info@ or jobs@</li>
+        <li><strong>Office switchboard number</strong> — the organisation's main published line</li>
+        <li><strong>Official website</strong> — the company site, or the public entry point the record came from</li>
+        <li><strong>Provenance</strong> — source link, publication date and notice or job ID, so every field can be verified</li>
+      </ul>
+    </div>
+    <div class="card"><div class="ic">🚫</div><h3>What we never provide</h3>
+      <ul style="margin:10px 0 0;padding-left:18px;font-size:13.5px;line-height:1.85;color:#4b5563">
+        <li>Personal mobile numbers or private direct lines</li>
+        <li>Private mailboxes of named individuals (firstname.lastname@)</li>
+        <li>Personal social accounts or personal profile pages</li>
+        <li>Home addresses, dates of birth or personal profiles of any kind</li>
+        <li>Named persons appear only when the published notice itself signs a contact — then only the name and job title exactly as published, never an inferred or enriched personal address</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<section class="block alt" id="csv"><div class="wrap">
+  <div class="center">
+    <div class="eyebrow">Export CSV</div>
+    <h2>The export carries the same columns. It is not a mailing list.</h2>
+  </div>
+  <div class="cmp-wrap"><table class="cmp">
+    <thead><tr><th>Column</th><th>Content</th><th>Personal data</th></tr></thead>
+    <tbody>
+      <tr><td>company</td><td>Organisation name</td><td class="yes">No</td></tr>
+      <tr><td>country · sector</td><td>Market and CPV / category</td><td class="yes">No</td></tr>
+      <tr><td>role_email</td><td>Generic company mailbox published by the organisation</td><td class="yes">No</td></tr>
+      <tr><td>office_phone</td><td>Organisation switchboard number</td><td class="yes">No</td></tr>
+      <tr><td>website</td><td>Official site or public entry point</td><td class="yes">No</td></tr>
+      <tr><td>source_url · notice_id · published_date</td><td>Provenance of the record</td><td class="yes">No</td></tr>
+      <tr><td>signal</td><td>Buyer / hiring / prospect label</td><td class="yes">No</td></tr>
+    </tbody>
+  </table></div>
+  <p style="color:var(--muted);font-size:13.5px;margin-top:16px;text-align:center">The export is for your own B2B outreach. Bulk unsolicited email marketing and resale of the file are prohibited by our <a href="/terms/">Terms of Service</a>.</p>
+</div></section>
+
 <section class="block" id="faq"><div class="wrap">
   <div class="center">
     <div class="eyebrow">FAQ</div>
@@ -604,6 +662,8 @@ footer{background:#0b1424;color:#93a3bb;padding:44px 0 26px;font-size:13.5px}
   <div class="faq">
     <details open><summary>Is LeadsAI a subscription? Will I be charged automatically?<span class="pm">+</span></summary><p>No. LeadsAI sells one-time credit packs. There is no subscription, no automatic renewal, and no recurring charge. You only pay when you choose to buy credits.</p></details>
     <details><summary>Where does the lead data come from?<span class="pm">+</span></summary><p>All leads come from free, publicly accessible sources: EU TED procurement notices, and public job boards from Greenhouse, RemoteOK and Ashby. We do not sell or buy private contact databases.</p></details>
+    <details><summary>What exactly do I get when I spend a credit on a contact?<span class="pm">+</span></summary><p>A business-level contact record: the organisation's role inbox (procurement@, tenders@, info@), its switchboard office number, its official website, plus the source link, publication date and notice or job ID. We never return personal mobile numbers, private mailboxes of named individuals or social handles. A named person appears only when the public notice signs them, and then only the name and job title as published. The workspace, "My contacts" and Export CSV all use this same field set.</p></details>
+    <details><summary>What does Export CSV contain, and may I email that list?<span class="pm">+</span></summary><p>Export CSV writes the columns you already unlocked — company, country, sector, role email, office phone, website, source URL, notice ID, published date and signal. It adds no extra fields and holds no personal contact data. Use it for your own B2B outreach; bulk unsolicited email marketing or reselling the file is not permitted under our <a href="/terms/">Terms of Service</a>.</p></details>
     <details><summary>How does contact unlocking work?<span class="pm">+</span></summary><p>You can browse every lead's company, signal and source for free. Your first 10 contact reveals are on us — after that, each contact you unlock costs 1 credit. Unlocked contacts stay available in your workspace permanently, and you are never charged twice for the same lead.</p></details>
     <details><summary>What can I do with the free credits?<span class="pm">+</span></summary><p>Every new workspace starts with 100 credits. Your first 10 contact unlocks are free; after that each contact costs 1 credit. Credits also pay for scans and hiring workers — use them for whatever you need most.</p></details>
     <details><summary>What is the refund policy?<span class="pm">+</span></summary><p>Unused credits purchased within the last 7 days may be refunded in full, and duplicate charges are always refunded. Consumed credits are non-refundable. Full details are in our <a href="/terms/">Terms of Service</a>.</p></details>
@@ -629,7 +689,7 @@ footer{background:#0b1424;color:#93a3bb;padding:44px 0 26px;font-size:13.5px}
       <div style="display:flex;align-items:center;gap:10px"><div class="logo" style="width:32px;height:32px;border-radius:10px;font-size:16px">L</div><div class="brand" style="color:#fff">LeadsAI</div></div>
       <p class="about">A global B2B leads workspace built on official public data. Turn procurement notices and hiring signals into qualified, contactable opportunities.</p>
     </div>
-    <div><h4>Product</h4><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="/leads/">Data library</a><a href="/app/">Workspace</a><a href="#faq">FAQ</a></div>
+    <div><h4>Product</h4><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="/leads/">Data library</a><a href="/app/">Workspace</a><a href="#fields">Contact fields</a><a href="#faq">FAQ</a></div>
     <div><h4>Legal</h4><a href="/terms/">Terms of Service</a><a href="/privacy/">Privacy Policy</a><a href="/security-policy/">Security Policy</a><a href="/.well-known/security.txt">Security disclosure</a></div>
     <div><h4>Contact</h4><a href="mailto:ai@leadsai.cc">ai@leadsai.cc</a><span style="display:block;font-size:12.5px;color:#7b8ba2;margin-top:6px">Support &amp; billing · reply within 2 business days</span></div>
   </div>
