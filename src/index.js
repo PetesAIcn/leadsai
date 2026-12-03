@@ -281,13 +281,21 @@ async function handleApi(request, env, url) {
         return jsonResponse({ error: 'worker not found' }, 404);
       }
     }
+    // Signed-out visitors get a preview of the shared pool, not a dump of it:
+    // the limit is capped at 20 rows and paging stops at the second page, so
+    // /api/leads cannot be walked end to end without an account.
+    const rawLimit = parseInt(url.searchParams.get('limit') || env.DEFAULT_LIMIT || '40', 10) || 40;
+    const rawOffset = parseInt(url.searchParams.get('offset') || '0', 10) || 0;
+    const anon = !user;
+    const effLimit = anon ? Math.min(Math.max(rawLimit, 1), 20) : rawLimit;
+    const effOffset = anon ? Math.min(Math.max(rawOffset, 0), 20) : rawOffset;
     const result = await listLeads(env.DB, {
       q: url.searchParams.get('q') || '',
       country: url.searchParams.get('country') || '',
       classification: url.searchParams.get('classification') || '',
       agentId,
-      limit: url.searchParams.get('limit') || env.DEFAULT_LIMIT || '40',
-      offset: url.searchParams.get('offset') || '0',
+      limit: String(effLimit),
+      offset: String(effOffset),
     });
     const rows = await decorateLeads(env.DB, user?.id || null, result.rows);
     return jsonResponse({
