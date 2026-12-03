@@ -2,7 +2,7 @@
 // Free, keyless JSON API: POST https://api.ted.europa.eu/v3/notices/search
 // Docs: https://docs.ted.europa.eu/api/latest
 
-import { clean, multilingual, num, today, fetchJson, truncate } from '../utils.js';
+import { clean, multilingual, num, today, fetchJson, truncate, isRoleMailbox } from '../utils.js';
 
 function firstValue(v) {
   if (Array.isArray(v)) return clean(v.find(Boolean) || '');
@@ -76,7 +76,7 @@ async function grabTedSingle({ limit = 100, keyword = 'food', days = 90 } = {}) 
     const email = firstValue(n['buyer-email']);
     const site = firstValue(n['buyer-internet-address']);
     if (phone) contacts.push({ type: 'Phone', value: phone, src: 'TED', method: 'Public notice' });
-    if (email && !/wrong|example\.com|test@/i.test(email)) {
+    if (email && !/wrong|example\.com|test@/i.test(email) && isRoleMailbox(email)) {
       contacts.push({ type: 'Email', value: email, src: 'TED', method: 'Public notice' });
     }
     if (site) contacts.push({ type: 'Website', value: site, src: 'TED', method: 'Public notice' });

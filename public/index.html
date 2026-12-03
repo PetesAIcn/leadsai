@@ -106,7 +106,7 @@
         {
           "@type": "Question",
           "name": "What does Export CSV contain?",
-          "acceptedAnswer": { "@type": "Answer", "text": "The columns you already unlocked: company, country, sector, role email, office phone, website, source URL, notice ID, published date and signal. No extra fields and no personal contact data. Bulk unsolicited email marketing or resale of the file is prohibited by our Terms." }
+          "acceptedAnswer": { "@type": "Answer", "text": "The columns shown in My contacts: company, country, region, signal, classification, source, source URL, contact type, contact value and unlocked date. Contact type is only email, phone or website. No extra fields and no personal contact data. Bulk unsolicited email marketing or resale of the file is prohibited by our Terms." }
         },
         {
           "@type": "Question",
@@ -643,12 +643,12 @@ footer{background:#0b1424;color:#93a3bb;padding:44px 0 26px;font-size:13.5px}
     <thead><tr><th>Column</th><th>Content</th><th>Personal data</th></tr></thead>
     <tbody>
       <tr><td>company</td><td>Organisation name</td><td class="yes">No</td></tr>
-      <tr><td>country · sector</td><td>Market and CPV / category</td><td class="yes">No</td></tr>
-      <tr><td>role_email</td><td>Generic company mailbox published by the organisation</td><td class="yes">No</td></tr>
-      <tr><td>office_phone</td><td>Organisation switchboard number</td><td class="yes">No</td></tr>
-      <tr><td>website</td><td>Official site or public entry point</td><td class="yes">No</td></tr>
-      <tr><td>source_url · notice_id · published_date</td><td>Provenance of the record</td><td class="yes">No</td></tr>
-      <tr><td>signal</td><td>Buyer / hiring / prospect label</td><td class="yes">No</td></tr>
+      <tr><td>country · region</td><td>Market of the buyer or employer</td><td class="yes">No</td></tr>
+      <tr><td>signal · classification</td><td>Buyer / hiring / prospect label</td><td class="yes">No</td></tr>
+      <tr><td>source · source_url</td><td>EU TED, Greenhouse, RemoteOK or Ashby, plus the link to the notice or posting</td><td class="yes">No</td></tr>
+      <tr><td>contact type</td><td>Only <em>email</em>, <em>phone</em> or <em>website</em> — never a social handle or profile</td><td class="yes">No</td></tr>
+      <tr><td>contact value</td><td>Role mailbox, switchboard number or official site, as published by the organisation</td><td class="yes">No</td></tr>
+      <tr><td>unlocked_at</td><td>Date you unlocked the contact</td><td class="yes">No</td></tr>
     </tbody>
   </table></div>
   <p style="color:var(--muted);font-size:13.5px;margin-top:16px;text-align:center">The export is for your own B2B outreach. Bulk unsolicited email marketing and resale of the file are prohibited by our <a href="/terms/">Terms of Service</a>.</p>
@@ -663,7 +663,7 @@ footer{background:#0b1424;color:#93a3bb;padding:44px 0 26px;font-size:13.5px}
     <details open><summary>Is LeadsAI a subscription? Will I be charged automatically?<span class="pm">+</span></summary><p>No. LeadsAI sells one-time credit packs. There is no subscription, no automatic renewal, and no recurring charge. You only pay when you choose to buy credits.</p></details>
     <details><summary>Where does the lead data come from?<span class="pm">+</span></summary><p>All leads come from free, publicly accessible sources: EU TED procurement notices, and public job boards from Greenhouse, RemoteOK and Ashby. We do not sell or buy private contact databases.</p></details>
     <details><summary>What exactly do I get when I spend a credit on a contact?<span class="pm">+</span></summary><p>A business-level contact record: the organisation's role inbox (procurement@, tenders@, info@), its switchboard office number, its official website, plus the source link, publication date and notice or job ID. We never return personal mobile numbers, private mailboxes of named individuals or social handles. A named person appears only when the public notice signs them, and then only the name and job title as published. The workspace, "My contacts" and Export CSV all use this same field set.</p></details>
-    <details><summary>What does Export CSV contain, and may I email that list?<span class="pm">+</span></summary><p>Export CSV writes the columns you already unlocked — company, country, sector, role email, office phone, website, source URL, notice ID, published date and signal. It adds no extra fields and holds no personal contact data. Use it for your own B2B outreach; bulk unsolicited email marketing or reselling the file is not permitted under our <a href="/terms/">Terms of Service</a>.</p></details>
+    <details><summary>What does Export CSV contain, and may I email that list?<span class="pm">+</span></summary><p>Export CSV writes exactly the columns shown in "My contacts" — company, country, region, signal, classification, source, source URL, contact type, contact value and unlocked date. Contact type is only email, phone or website: a role mailbox, a switchboard number or an official site. There is no extra field and no personal contact data in the file. Use it for your own B2B outreach; bulk unsolicited email marketing or reselling the file is not permitted under our <a href="/terms/">Terms of Service</a>.</p></details>
     <details><summary>How does contact unlocking work?<span class="pm">+</span></summary><p>You can browse every lead's company, signal and source for free. Your first 10 contact reveals are on us — after that, each contact you unlock costs 1 credit. Unlocked contacts stay available in your workspace permanently, and you are never charged twice for the same lead.</p></details>
     <details><summary>What can I do with the free credits?<span class="pm">+</span></summary><p>Every new workspace starts with 100 credits. Your first 10 contact unlocks are free; after that each contact costs 1 credit. Credits also pay for scans and hiring workers — use them for whatever you need most.</p></details>
     <details><summary>What is the refund policy?<span class="pm">+</span></summary><p>Unused credits purchased within the last 7 days may be refunded in full, and duplicate charges are always refunded. Consumed credits are non-refundable. Full details are in our <a href="/terms/">Terms of Service</a>.</p></details>

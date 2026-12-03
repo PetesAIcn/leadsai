@@ -2,7 +2,7 @@
 // GET https://remoteok.com/api  (first element is a legal notice, skip it)
 // Terms: attribute "Remote OK" with a link — we keep the source name and URL in every lead.
 
-import { clean, today, truncate, fetchJson } from '../utils.js';
+import { clean, today, truncate, fetchJson, isRoleMailbox } from '../utils.js';
 
 const COMMERCIAL = /sales|account executive|business development|growth|marketing|partnership|customer success|supply chain|procurement/i;
 
@@ -23,7 +23,7 @@ export async function grabRemoteOk({ limit = 40 } = {}) {
     const date = clean(String(j.date || '')).slice(0, 10) || today();
     const location = clean(j.location) || 'Remote';
     const contacts = [{ type: 'Website', value: url, src: 'Remote OK', method: 'Public job posting' }];
-    if (j.email && String(j.email).includes('@')) {
+    if (j.email && String(j.email).includes('@') && isRoleMailbox(j.email)) {
       contacts.push({ type: 'Email', value: clean(j.email), src: 'Remote OK', method: 'Public job posting' });
     }
     leads.push({

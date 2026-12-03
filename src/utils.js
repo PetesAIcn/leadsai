@@ -92,3 +92,32 @@ export function sourceForCron(cron) {
   };
   return map[cron] || '';
 }
+
+// ---------------------------------------------------------------------------
+// Contact hygiene: only institutional role mailboxes are stored, never the
+// mailbox of a named individual. Generic team inboxes (procurement@, info@,
+// tenders.team@) pass; firstname.lastname@, personal aliases and machine
+// senders are rejected. This keeps the published contact fields limited to
+// organisation-level data, as stated on the site and in the privacy policy.
+const ROLE_TOKENS = new Set([
+  'info', 'contact', 'contacts', 'contactus', 'hello', 'office', 'mail', 'general',
+  'admin', 'administration', 'enquiries', 'enquiry', 'procurement', 'tenders', 'tender',
+  'tendering', 'contracts', 'contract', 'purchasing', 'purchase', 'buyer', 'buyers',
+  'sales', 'jobs', 'job', 'hr', 'careers', 'career', 'recruitment', 'press', 'media',
+  'support', 'service', 'services', 'team', 'bdi', 'bid', 'bids', 'commercial',
+  'partnerships', 'partners', 'marketing', 'finance', 'legal', 'dpo', 'privacy',
+  'gdpr', 'webmaster', 'reception', 'secretariat', 'registrar', 'customer',
+  'customerservice', 'accounts', 'billing', 'export', 'exports', 'invoicing',
+  'registro', 'protocollo', 'segreteria', 'kontakt', 'info', 'poststelle',
+]);
+
+export function isRoleMailbox(email) {
+  const e = String(email || '').trim().toLowerCase();
+  if (!e.includes('@')) return false;
+  const [local, domain] = e.split('@');
+  if (!local || !domain || !domain.includes('.')) return false;
+  if (/^(noreply|no-reply|donotreply|do-not-reply|notifications?|alerts?|bounce|mailer)/.test(local)) return false;
+  if (ROLE_TOKENS.has(local)) return true;
+  const tokens = local.split(/[._\-+]/).filter(Boolean);
+  return tokens.length > 0 && tokens.every(t => ROLE_TOKENS.has(t) || t.length <= 3);
+}
