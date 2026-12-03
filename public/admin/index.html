@@ -79,6 +79,25 @@ td.mail{word-break:break-all}
 
   <div id="panel" hidden>
     <div class="stats" id="stats"></div>
+
+    <h2 style="margin:26px 0 10px;font-size:15px">Board traffic &amp; conversion<small style="margin-left:8px;font-weight:400;color:var(--muted)">xdcodes.leadsai.cc · beacons</small></h2>
+    <div class="stats" id="xdstats"></div>
+    <div class="card" id="xdpanel" style="margin-top:12px">
+      <div style="display:flex;gap:24px;flex-wrap:wrap">
+        <div style="flex:1;min-width:240px">
+          <div class="k" style="font-size:12px;color:var(--muted);margin-bottom:8px">Last 7 days · PV / copy</div>
+          <div id="xdtrend" style="font-size:12px;color:var(--muted)">—</div>
+        </div>
+        <div style="flex:1;min-width:220px">
+          <div class="k" style="font-size:12px;color:var(--muted);margin-bottom:8px">Top copied codes today</div>
+          <div id="xdcodes" style="font-size:12px;color:var(--muted)">—</div>
+        </div>
+        <div style="flex:1;min-width:220px">
+          <div class="k" style="font-size:12px;color:var(--muted);margin-bottom:8px">Traffic sources</div>
+          <div id="xdsrc" style="font-size:12px;color:var(--muted)">—</div>
+        </div>
+      </div>
+    </div>
     <div class="card">
       <div class="toolbar card" style="box-shadow:none;border:0;border-bottom:1px solid var(--line);border-radius:16px 16px 0 0;margin:0">
         <input type="search" id="q" placeholder="Search email or name…">
@@ -165,10 +184,35 @@ function renderRows(list){
   $('#next').disabled = OFF + PAGE >= TOTAL;
 }
 
+function renderXd(x){
+  const t = x.today || {};
+  const pv = t.pv || 0;
+  $('#xdstats').innerHTML = [
+    stat('PV today', pv, 'page views'),
+    stat('UV today', t.uv || 0, 'distinct visitors'),
+    stat('Copies today', t.copy || 0, pv ? Math.round(t.copy/pv*100)+'% of PV' : '—'),
+    stat('Ad views', t.ad || 0, pv ? (t.ad/pv).toFixed(1)+' per PV' : '—'),
+    stat('CTA clicks', t.cta || 0, 'outbound to /leads'),
+  ].join('');
+  const tr = x.trend || [];
+  $('#xdtrend').innerHTML = tr.length
+    ? tr.map(r => `<div style="display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid var(--line)"><span>${esc(r.day.slice(5))}</span><span>${r.pv} PV · ${r.copy} copy · ${r.ad} ad</span></div>`).join('')
+    : 'No data yet.';
+  const tc = x.topCodes || [];
+  $('#xdcodes').innerHTML = tc.length
+    ? tc.map(r => `<div style="display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid var(--line)"><span>${esc(r.code.slice(0,2))}**${esc(r.code.slice(-2))}</span><span>${r.n}×</span></div>`).join('')
+    : 'No copies yet.';
+  const sr = x.sources || [];
+  $('#xdsrc').innerHTML = sr.length
+    ? sr.map(r => `<div style="display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid var(--line)"><span style="max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.referer.replace(/^https?:\/\//,''))}</span><span>${r.n}</span></div>`).join('')
+    : 'Direct or none recorded.';
+}
+
 async function load(){
   if(BUSY) return; BUSY = true;
   try{
     const d = await api(`/api/admin/overview?q=${encodeURIComponent(TERM)}&limit=${PAGE}&offset=${OFF}`);
+    api('/api/admin/xd').then(renderXd).catch(()=>{});
     TOTAL = d.total || 0;
     renderStats(d.stats || {users:0});
     renderRows(d.users || []);

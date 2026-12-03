@@ -19,6 +19,7 @@ import {
 } from './auth.js';
 import { decorateLeads, isUnlocked, unlockLead, listUnlockedLeads, exclusiveInfoFor, FREE_UNLOCKS, EXCLUSIVE_DAYS } from './db_unlock.js';
 import { isAdmin } from './admin_auth.js';
+import { recordEvent, xdSummary } from './track.js';
 import { sendVerifyCode, mailConfigured } from './email.js';
 import { issueCode, verifyCode } from './db_email_code.js';
 import { verifyTurnstile } from './turnstile.js';
@@ -255,6 +256,22 @@ async function handleApi(request, env, url) {
       }),
     ]);
     return jsonResponse({ stats, ...list });
+  }
+
+  // Conversion beacons from the affiliate boards (sendBeacon, text/plain JSON).
+  if (path === '/api/track' && method === 'POST') {
+    let body = {};
+    try {
+      const raw = await request.text();
+      body = JSON.parse(raw.slice(0, 400));
+    } catch { return new Response(null, { status: 204 }); }
+    await recordEvent(env.DB, env, request, body);
+    return new Response(null, { status: 204, headers: { 'access-control-allow-origin': '*' } });
+  }
+
+  if (path === '/api/admin/xd' && method === 'GET') {
+    if (!(await isAdmin(request, env))) return jsonResponse({ error: 'unauthorized' }, 401);
+    return jsonResponse(await xdSummary(env.DB));
   }
 
   if (path === '/api/stats' && method === 'GET') {
