@@ -6,7 +6,7 @@
 
 ![LeadsAI](public/og-image.png)
 
-LeadsAI turns free, publicly available data into qualified B2B leads — with verified contacts, buying signals, and hiring intent. No subscriptions, no purchased contact databases. Start with **100 free credits**.
+LeadsAI turns free, publicly available data into qualified B2B leads — with verified contacts, buying signals, and hiring intent. No subscriptions, no purchased contact databases. Start with **10 welcome credits**.
 
 ---
 

@@ -8,7 +8,7 @@
 - Product: web-based B2B lead discovery and contact-unlocking workspace
 - Positioning: Global B2B leads Artificial Intelligence
 - Pricing model: one-time credit packs, no subscription and no automatic renewal
-- Free start: every new workspace receives 100 welcome credits
+- Free start: every new workspace receives 10 welcome credits
 - Contact unlocks: the first 10 contact reveals are free; after that each contact costs 1 credit
 - Digital workers: users create their own workers from keywords and target countries; no worker is pre-created for a new account
 - Data sources: EU TED public procurement notices, Greenhouse career pages, RemoteOK job boards and Ashby career pages (four sources, all free and publicly accessible)

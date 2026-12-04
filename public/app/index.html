@@ -494,7 +494,7 @@ const I18N = { zh: {
   "Sign in to LeadsAI": "登录 LeadsAI",
   "Manage your workers, credits and saved leads.": "管理你的数字员工、额度和已解锁的联系人。",
   "Create your account": "创建账号",
-  "Start with 100 free credits. No credit card, no subscription.": "送 100 免费额度，不用绑卡，不订阅。",
+  "Start with 10 welcome credits. No credit card, no subscription.": "送 10 免费额度，不用绑卡，不订阅。",
   "Email": "邮箱",
   "Name (optional)": "姓名（选填）",
   "Password": "密码",
@@ -909,7 +909,7 @@ function openAuth(mode){
   const isReg = mode==='register', isReset = mode==='reset';
   $('authErr').textContent='';
   $('authTitle').textContent = t(isReset?'Reset your password': isReg?'Create your account':'Sign in to LeadsAI');
-  $('authSub').textContent = t(isReset?'Enter the email you registered with, then the 6-digit code and a new password.': isReg?'Start with 100 free credits. No credit card, no subscription.':'Manage your workers, credits and saved leads.');
+  $('authSub').textContent = t(isReset?'Enter the email you registered with, then the 6-digit code and a new password.': isReg?'Start with 10 welcome credits. No credit card, no subscription.':'Manage your workers, credits and saved leads.');
   $('authSubmit').textContent = t(isReset?'Set new password': isReg?'Create account':'Sign in');
   $('nameField').style.display = isReg?'block':'none';
   $('codeField').style.display = (isReg||isReset)?'block':'none';
