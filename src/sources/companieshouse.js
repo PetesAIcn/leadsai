@@ -66,7 +66,7 @@ function leadFromCompany(item, sector) {
       .filter(Boolean).join(' | '),
     source_name: 'Companies House',
     intent_url: page,
-    contact: { type: 'Website', value: page },
+    contacts: [{ type: 'Website', value: page, src: 'Companies House', lv: 'high', status: 'verified' }],
     date: '',
   };
 }
@@ -109,7 +109,7 @@ function parseResults(html, sector) {
       snippet: [co, `No. ${num}`, addr, inc, status].filter(Boolean).join(' | '),
       source_name: 'Companies House',
       intent_url: page,
-      contact: { type: 'Website', value: page },
+      contacts: [{ type: 'Website', value: page, src: 'Companies House', lv: 'high', status: 'verified' }],
       date: '',
     });
   }

@@ -729,6 +729,7 @@ const I18N = { zh: {
   "no checkout URL returned": "服务端没有返回支付链接",
   "worker not found": "找不到这个数字员工",
   "OpenStreetMap · local businesses": "OpenStreetMap · 本地商户",
+  "Companies House · UK register": "Companies House · 英国公司登记",
   "OpenStreetMap · importers and wholesalers": "OpenStreetMap · 进口商与批发商"
 } };
 
@@ -1687,7 +1688,7 @@ function exportSaved(){
 async function loadSources(){
   try{
     const d = await api('/api/sources');
-    const labels={ted:t('EU TED · public procurement'),greenhouse:t('Greenhouse · career pages'),remoteok:t('RemoteOK · job board'),ashby:t('Ashby · career pages'),osm:t('OpenStreetMap · local businesses'),ch:'Companies House · UK register',registry:t('OpenStreetMap · importers and wholesalers')};
+    const labels={ted:t('EU TED · public procurement'),greenhouse:t('Greenhouse · career pages'),remoteok:t('RemoteOK · job board'),ashby:t('Ashby · career pages'),osm:t('OpenStreetMap · local businesses'),ch:t('Companies House · UK register'),registry:t('OpenStreetMap · importers and wholesalers')};
     $('sources').innerHTML = d.sources.map(s=>`<div class="item">
       <div class="grow"><h3>${esc(s.source)} <span class="muted" style="font-size:12px;font-weight:500">${esc(labels[s.source]||'')}</span></h3>
         <div class="sub">${s.last?t('Last run {t} · {f} fetched · {a} new',{t:esc(String(s.last.at||'').slice(0,16).replace('T',' ')),f:s.last.fetched,a:s.last.added})+(s.last.note?' · '+esc(s.last.note):''):t('Not run yet')}</div>
