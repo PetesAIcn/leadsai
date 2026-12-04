@@ -31,7 +31,13 @@
           title: 'Read a full record before you buy credits',
           desc: '20 sample pages — company, deadline, role contact and source URL exactly as they appear in the workspace. No sign-up.',
           url: '/leads/',
-          cta: 'Open the library'
+          cta: 'Open the library',
+          zh: {
+            label: '自有推荐',
+            title: '买额度前先看完整记录',
+            desc: '20 条样本页 —— 公司、截止日期、职能联系方式、来源链接，与工作台里看到的完全一致，无需注册。',
+            cta: '打开样本库'
+          }
         }
       ],
       app: [
@@ -41,13 +47,31 @@
           title: 'Send your first 5 credits to a colleague',
           desc: 'Team seats share one credit pool. Invite from Settings — no extra cost until the pool runs low.',
           url: '/app/#settings',
-          cta: 'Invite a teammate'
+          cta: 'Invite a teammate',
+          zh: {
+            label: '自有推荐',
+            title: '把前 5 个额度送给同事',
+            desc: '团队席位共用一个额度池，在设置里邀请即可，额度池充足前不额外收费。',
+            cta: '邀请同事'
+          }
         }
       ]
     }
   };
 
   if (!CONFIG.enabled) return;
+
+  // Same precedence as the dashboard: ?lang= -> saved choice -> /zh/ referrer.
+  function isZh() {
+    try {
+      var q = new URLSearchParams(location.search).get('lang');
+      if (q === 'zh') return true;
+      if (q === 'en') return false;
+      if (localStorage.getItem('ls_lang') === 'zh') return true;
+      if (/leadsai\.cc\/zh/i.test(document.referrer || '')) return true;
+    } catch (e) { /* private mode */ }
+    return false;
+  }
 
   var STYLE_ID = 'ls-sponsor-css';
   var DAY = 86400000;
@@ -107,6 +131,10 @@
   function render(el, slot) {
     var item = pick(CONFIG.slots[slot]);
     if (!item) { el.style.display = 'none'; return; }
+    if (item.zh && isZh()) {
+      item = Object.assign({}, item, item.zh);
+      if (item.zh) delete item.zh;
+    }
     var url = safeUrl(item.url);
     if (!url) { el.style.display = 'none'; return; }
     if (dismissed(slot)) { el.style.display = 'none'; return; }
@@ -154,7 +182,7 @@
     var x = document.createElement('button');
     x.className = 'ls-sp-x';
     x.type = 'button';
-    x.setAttribute('aria-label', 'Hide sponsor');
+    x.setAttribute('aria-label', isZh() ? '隐藏推荐位' : 'Hide sponsor');
     x.innerHTML = '&times;';
     x.onclick = function () {
       el.style.display = 'none';
