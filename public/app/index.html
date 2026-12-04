@@ -1488,9 +1488,10 @@ try{
 applyI18n();
 syncLangChrome();
 (async function init(){
-  activatePage(pageFromUrl());   // restore the tab the user was on before refresh
+  const page = activatePage(pageFromUrl());   // restore the tab the user was on before refresh
   await restoreSession();
   await Promise.all([loadAccount(),loadStats(),loadLeads(),loadAgents()]);
+  refreshPageData(page);   // deep links like #sources never ran their loader before
 })();
 </script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"e9c14207769a48ff9001b78f9575cf72"}'></script>
