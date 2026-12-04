@@ -63,3 +63,23 @@ export async function sendVerifyCode(env, to, code, minutes) {
     `</div>`;
   return sendMail(env, { to, subject, text, html });
 }
+
+// Same 6-digit code, but worded as a password reset so the inbox subject
+// never reads like a sign-up email.
+export async function sendResetCode(env, to, code, minutes) {
+  const subject = `${code} is your LeadsAI password reset code`;
+  const text =
+    `Use this code to set a new LeadsAI password: ${code}\n\n` +
+    `It expires in ${minutes} minutes. If you did not ask for a reset, ignore this email — your password stays unchanged.\n\n` +
+    `— LeadsAI`;
+  const html =
+    `<div style="font:15px/1.6 Arial,sans-serif;color:#17191c;max-width:520px">` +
+    `<div style="font-size:20px;font-weight:700;margin-bottom:12px">Reset your LeadsAI password</div>` +
+    `<div>Enter this code in the reset dialog:</div>` +
+    `<div style="font-size:30px;font-weight:800;letter-spacing:6px;color:#1d4ed8;margin:14px 0">${code}</div>` +
+    `<div style="color:#6b7280">The code expires in ${minutes} minutes. If you did not request a reset, ignore this email — your password stays unchanged.</div>` +
+    `<hr style="border:0;border-top:1px solid #e5e7eb;margin:18px 0">` +
+    `<div style="color:#9ca3af;font-size:12px">LeadsAI · Global B2B leads Artificial Intelligence</div>` +
+    `</div>`;
+  return sendMail(env, { to, subject, text, html });
+}

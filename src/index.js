@@ -19,7 +19,7 @@ import {
 } from './auth.js';
 import { decorateLeads, isUnlocked, unlockLead, listUnlockedLeads, exclusiveInfoFor, FREE_UNLOCKS, EXCLUSIVE_DAYS } from './db_unlock.js';
 import { isAdmin } from './admin_auth.js';
-import { sendVerifyCode, mailConfigured } from './email.js';
+import { sendVerifyCode, sendResetCode, mailConfigured } from './email.js';
 import { issueCode, verifyCode } from './db_email_code.js';
 import { verifyTurnstile } from './turnstile.js';
 import { createCheckoutSession, verifyWebhook } from './waffo.js';
@@ -120,7 +120,7 @@ async function handleApi(request, env, url) {
     if (user && user.pwd_hash !== '!disabled!') {
       const issued = await issueCode(env.DB, env, email);
       if (issued.ok) {
-        const sent = await sendVerifyCode(env, email, issued.code, Math.ceil(issued.expiresIn / 60));
+        const sent = await sendResetCode(env, email, issued.code, Math.ceil(issued.expiresIn / 60));
         if (!sent.ok) return jsonResponse({ error: 'Failed to send email: ' + sent.error }, 502);
         return jsonResponse({ ok: true, sent: true, expiresIn: issued.expiresIn });
       }
