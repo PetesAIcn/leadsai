@@ -1517,7 +1517,12 @@ function renderCreditLog(){
   $('creditLog').innerHTML = rows.length ? rows.map(r=>{
     const plus = String(r.delta||'').startsWith('+');
     return `<tr><td class="muted" style="font-size:11px">${esc((r.time||'').slice(0,16).replace('T',' '))}</td>
-      <td>${esc(r.title)}</td>
+      <td>${esc(LANG==='zh' ? String(r.title||'')
+        .replace(/^Refund clawback · /,'退款扣回额度 · ')
+        .replace(/^Credit top-up · /,'充值额度 · ')
+        .replace(/^Unlock contact$/,'解锁联系方式')
+        .replace(/^Hire digital worker$/,'雇佣数字员工')
+        .replace(/^Worker scan$/,'数字员工扫描') : r.title)}</td>
       <td class="${plus?'delta-plus':'delta-minus'}">${esc(r.delta)}</td>
       <td>${esc(r.balance)}</td></tr>`;
   }).join('') : '<tr><td colspan="4" class="muted">'+t('No transactions yet')+'</td></tr>';

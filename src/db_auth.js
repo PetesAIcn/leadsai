@@ -135,6 +135,78 @@ export async function applyWebhookTopUp(db, { eventKey, eventType, eventId, cred
   return { ok: true, credited: true, points: a?.points ?? 0, userId: uid };
 }
 
+// Refund clawback. A refunded payment must also take back the credits it
+// granted, otherwise buying, spending and refunding is free credits. Waffo
+// sends `refund.succeeded` with the original paymentId, the refunded amount and
+// the original amount, so a partial refund takes back only its share.
+export async function applyRefundClawback(db, {
+  eventKey, eventType, eventId, paymentId,
+  refundedAmount, originalAmount, creditsHint,
+}) {
+  const gate = await db.prepare(
+    'INSERT OR IGNORE INTO webhook_events(event_key,event_type,event_id,credits) VALUES(?,?,?,0)'
+  ).bind(eventKey, eventType, eventId).run();
+  if ((gate?.meta?.changes ?? 0) === 0) {
+    return { ok: true, already: true, deducted: 0, points: null };
+  }
+
+  // The original top-up row carries both the credits granted and the user_id,
+  // so a refund lands on the same account even if the email changes later.
+  let original = 0;
+  let uid = null;
+  if (paymentId) {
+    const row = await db.prepare(
+      "SELECT credits, user_id FROM webhook_events WHERE event_type='order.completed' AND event_id=?"
+    ).bind(String(paymentId)).first();
+    if (row) { original = Math.max(0, parseInt(row.credits, 10) || 0); uid = row.user_id || null; }
+  }
+  if (!original && creditsHint) original = Math.max(0, parseInt(creditsHint, 10) || 0);
+  if (!original) {
+    await db.prepare(
+      "INSERT INTO point_logs(user_id,title,delta,balance) VALUES(?,?,?,?)"
+    ).bind(uid, 'Refund · no matching top-up (' + String(paymentId || eventId) + ')', '0', null).run()
+      .catch(() => {});
+    return { ok: true, deducted: 0, points: null, note: 'no matching top-up' };
+  }
+
+  const refunded = parseFloat(refundedAmount);
+  const charged = parseFloat(originalAmount);
+  const ratio = (Number.isFinite(refunded) && Number.isFinite(charged) && charged > 0)
+    ? Math.min(1, Math.max(0, refunded / charged))
+    : 1;
+  const want = Math.round(original * ratio);
+
+  // Repeated partial refunds must never take back more than the order granted.
+  const key = 'refunded_' + String(paymentId || eventId);
+  const prev = await db.prepare('SELECT v FROM settings WHERE k=?').bind(key).first();
+  const already = Math.max(0, parseInt(prev?.v || '0', 10) || 0);
+  const deduct = Math.max(0, Math.min(want, original - already));
+  if (!deduct) {
+    return { ok: true, deducted: 0, points: null, note: 'already clawed back' };
+  }
+
+  const target = uid
+    ? await db.prepare('SELECT points FROM account WHERE user_id=?').bind(uid).first()
+    : await db.prepare('SELECT points FROM account WHERE id=1').first();
+  const balance = (target?.points ?? 0) - deduct;
+
+  const ops = [
+    db.prepare(
+      'UPDATE account SET points=? WHERE ' + (uid ? 'user_id=?' : 'id=1')
+    ).bind(...(uid ? [balance, uid] : [balance])),
+    db.prepare(
+      'INSERT INTO point_logs(user_id,title,delta,balance) VALUES(?,?,?,?)'
+    ).bind(uid, 'Refund clawback · ' + String(eventType || 'refund'), '-' + deduct, balance),
+    db.prepare(
+      'INSERT INTO settings(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v'
+    ).bind(key, String(already + deduct)),
+    db.prepare('UPDATE webhook_events SET credits=?, user_id=? WHERE event_key=?')
+      .bind(-deduct, uid, eventKey),
+  ];
+  await db.batch(ops);
+  return { ok: true, deducted: deduct, points: balance, userId: uid };
+}
+
 // ---- Workers (per user) ----------------------------------------------------
 export async function listAgents(db, uid) {
   const rows = await db.prepare(`

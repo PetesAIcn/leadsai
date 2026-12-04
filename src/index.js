@@ -13,8 +13,7 @@ import {
 import {
   createUser, findUserByEmail, findUserById,
   getAccount, chargeCredits, applyWebhookTopUp,
-  listAgents, createAgent, fireAgent, mineLeads, previewAgentMatch, updateAgentProfile,
-} from './db_auth.js';
+  listAgents, createAgent, fireAgent, mineLeads, previewAgentMatch, updateAgentProfile, applyRefundClawback } from './db_auth.js';
 import {
   normalizeEmail, validEmail, hashPassword, verifyPassword,
   signToken, userFromRequest,
@@ -238,8 +237,29 @@ async function handleApi(request, env, url) {
   if (path === '/api/webhook/waffo' && method === 'POST') {
     try {
       const event = await verifyWebhook(env, request);
-      if (event.eventType !== 'order.completed') {
-        return jsonResponse({ ok: true, ignored: event.eventType });
+      const d0 = event.data || {};
+      const type = String(event.eventType || '');
+
+      // A refunded order must take its credits back, or buy → spend → refund
+      // becomes free credits. Partial refunds take back only their share.
+      if (type === 'refund.succeeded' || /^chargeback\./.test(type)) {
+        const creditsHint = parseInt(
+          d0.credits ?? d0.orderMetadata?.credits ?? d0.metadata?.credits, 10
+        ) || 0;
+        const r = await applyRefundClawback(env.DB, {
+          eventKey: type + ':' + String(event.eventId || event.id || d0.refundId || ''),
+          eventType: type,
+          eventId: String(event.eventId || event.id || d0.refundId || ''),
+          paymentId: String(d0.paymentId || ''),
+          refundedAmount: d0.refundedAmount ?? d0.amount,
+          originalAmount: d0.originalChargedAmount ?? d0.total,
+          creditsHint,
+        });
+        return jsonResponse({ ok: true, refunded: true, deducted: r.deducted, points: r.points, note: r.note });
+      }
+
+      if (type !== 'order.completed') {
+        return jsonResponse({ ok: true, ignored: type });
       }
       const d = event.data || {};
       // Credits may arrive in metadata (direct or nested) — fall back to productId mapping.
