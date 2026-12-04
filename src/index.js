@@ -19,7 +19,7 @@ import {
   normalizeEmail, validEmail, hashPassword, verifyPassword,
   signToken, userFromRequest,
 } from './auth.js';
-import { decorateLeads, isUnlocked, unlockLead, listUnlockedLeads, exclusiveInfoFor, FREE_UNLOCKS, EXCLUSIVE_DAYS } from './db_unlock.js';
+import { decorateLeads, isUnlocked, unlockLead, listUnlockedLeads, exclusiveInfoFor, FREE_UNLOCKS, EXCLUSIVE_DAYS, grantHireBonus, bonusState } from './db_unlock.js';
 import { isAdmin } from './admin_auth.js';
 import { sendVerifyCode, sendResetCode, mailConfigured } from './email.js';
 import { issueCode, verifyCode } from './db_email_code.js';
@@ -569,7 +569,10 @@ async function handleApi(request, env, url) {
       return jsonResponse({ error: 'Insufficient credits (need 10)', points: charge.points }, 402);
     }
     const id = await createAgent(env.DB, user.id, name, { keywords, countries });
-    return jsonResponse({ ok: true, id, name, points: charge.points, charged: 10 });
+    // The 10 credits a worker costs come back as 10 unlocks, so hiring is never
+    // a pure cost with nothing to show for it.
+    const bonus = await grantHireBonus(env.DB, user.id, 10);
+    return jsonResponse({ ok: true, id, name, points: charge.points, charged: 10, bonus });
   }
 
   const fireMatch = path.match(/^\/api\/agents\/(\d+)$/);

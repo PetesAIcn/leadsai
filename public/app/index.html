@@ -364,7 +364,7 @@ select:disabled{opacity:.55;cursor:not-allowed}
     <div class="hero"><div><h1 data-i18n="My contacts">My contacts</h1><p data-i18n="Every contact you have unlocked. Unlock once, keep forever — reopen, copy or export them any time without spending credits again.">Every contact you have unlocked. Unlock once, keep forever — reopen, copy or export them any time without spending credits again.</p><p class="muted" style="font-size:12.5px;line-height:1.75;max-width:880px" data-i18n="Fields are the institutional set only: a role mailbox, a switchboard number or an official website, each with its source link. Export CSV writes the same columns (company, country, region, signal, classification, source, source URL, contact type, contact value, unlocked date) and contains no personal contact data.">Fields are the institutional set only: a role mailbox, a switchboard number or an official website, each with its source link. Export CSV writes the same columns (company, country, region, signal, classification, source, source URL, contact type, contact value, unlocked date) and contains no personal contact data.</p></div></div>
     <div class="cards">
       <div class="card"><div class="k" data-i18n="Unlocked leads">Unlocked leads</div><div class="v" id="sv-total">—</div><div class="s" data-i18n="kept forever">kept forever</div></div>
-      <div class="card"><div class="k" data-i18n="Contacts unlocked">Contacts unlocked</div><div class="v" id="sv-free">—</div><div class="s" data-i18n="1 credit per unlock · the 10 welcome credits cover the first 10">1 credit per unlock · the 10 welcome credits cover the first 10</div></div>
+      <div class="card"><div class="k" data-i18n="Contacts unlocked">Contacts unlocked</div><div class="v" id="sv-free">—</div><div class="s" data-i18n="1 credit per unlock · each hired worker includes 10 unlocks">1 credit per unlock · each hired worker includes 10 unlocks</div></div>
       <div class="card"><div class="k" data-i18n="Contacts saved">Contacts saved</div><div class="v" id="sv-contacts">—</div><div class="s" data-i18n="role email · office phone · website">role email · office phone · website</div></div>
     </div>
     <div class="funnel" id="sv-funnel"></div>
@@ -395,7 +395,7 @@ select:disabled{opacity:.55;cursor:not-allowed}
   <section class="page" id="page-agents">
     <div class="hero"><div><h1 data-i18n="Digital workers">Digital workers</h1><p data-i18n="Hire a worker for your target market, then let it mine the shared global lead pool.">Hire a worker for your target market, then let it mine the shared global lead pool.</p></div></div>
     <div class="panel" style="margin-bottom:16px">
-      <h3><span data-i18n="Hire a digital worker">Hire a digital worker</span> <span class="muted" style="font-weight:500;font-size:12px" data-i18n="· 10 credits each">· 10 credits each</span></h3>
+      <h3><span data-i18n="Hire a digital worker">Hire a digital worker</span> <span class="muted" style="font-weight:500;font-size:12px" data-i18n="· 10 credits each · 10 unlocks included">· 10 credits each · 10 unlocks included</span></h3>
       <div class="hire-form">
         <div class="full"><label data-i18n="Worker name / target description">Worker name / target description</label>
           <input id="hire-name" placeholder="e.g. Beverage importers in Europe" data-i18n-ph="e.g. Beverage importers in Europe"></div>
@@ -423,6 +423,7 @@ select:disabled{opacity:.55;cursor:not-allowed}
       <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
         <span class="bal-status ok" id="cr-status" data-i18n="● Active">● Active</span>
         <span class="muted" style="font-size:12px" id="cr-monthly">—</span>
+        <span class="muted" style="font-size:12px;color:#1f4fd8" id="cr-bonus"></span>
       </div>
     </div>
     <div class="grid2">
@@ -578,6 +579,10 @@ const I18N = { zh: {
   "Signed in.": "已登录。",
   "Signed out.": "已退出。",
   "Unlocked · 1 credit used ({p} left)": "已解锁 · 消耗 1 额度（剩余 {p}）",
+  "Worker hired · {p} credits left · {b} unlocks included": "员工已雇佣 · 剩 {p} 额度 · 含 {b} 次解锁",
+  "Unlocked · hire bonus used, {b} free unlocks left": "已解锁 · 用雇佣附赠次数，还剩 {b} 次免额度解锁",
+  "Hire bonus: {n} free unlocks left": "雇佣附赠解锁：还剩 {n} 次",
+  "1 credit per unlock · the 10 welcome credits cover the first 10": "每次解锁 1 额度；雇一个数字员工，附赠 10 次解锁",
   "Unlocked · {p} credits left": "解锁成功 · 剩余 {p} 额度",
   "Enter a valid email first": "请先填写有效邮箱",
   "Security check is still loading. Please try again in a moment.": "安全验证还在加载，请几秒后再试。",
@@ -619,7 +624,7 @@ const I18N = { zh: {
   "Digital workers": "数字员工",
   "Hire a worker for your target market, then let it mine the shared global lead pool.": "为你的目标市场雇一个数字员工，让它去全球共享线索池里挖线索。",
   "Hire a digital worker": "雇一个数字员工",
-  "· 10 credits each": "· 每个 10 额度",
+  "· 10 credits each · 10 unlocks included": "· 每个 10 额度，含 10 次解锁",
   "Worker name / target description": "员工名称 / 目标描述",
   "e.g. Beverage importers in Europe": "例如：欧洲的饮料进口商",
   "Keywords (comma separated)": "关键词（英文逗号分隔）",
@@ -641,7 +646,8 @@ const I18N = { zh: {
   "Keywords with zero rows: {l}": "池里查不到这些词：{l}",
   "No data in the pool for: {l}": "池里还没有这些国家的数据：{l}",
   "Sample: {l}": "样本：{l}",
-  "Unlocking a lead costs 1 credit · the 10 welcome credits cover your first 10": "解锁 1 条线索花 1 个额度；注册送的 10 个额度正好覆盖前 10 条。",
+  "Unlocking a lead costs 1 credit · the 10 welcome credits cover your first 10": "解锁 1 条线索花 1 个额度；雇佣一个数字员工会附赠 10 次解锁。",
+  "1 credit per unlock · each hired worker includes 10 unlocks": "每次解锁 1 额度；雇一个数字员工附赠 10 次解锁",
   "Countries (tap the ones with data)": "目标国家（点下面有数据的）",
   "CZE, BGR, POL": "德国、法国、荷兰（中文也行，也可以点下面的国家）",
   "food, beverage, catering": "饮料、食品、批发（中文也行，会按各国语言去查）",
@@ -1127,7 +1133,9 @@ async function unlockContact(id){
   if(!USER){ toast(t('Sign in to unlock contacts')); openAuth('login'); return; }
   try{
     const r = await api('/api/leads/'+id+'/unlock',{method:'POST'});
-    toast(t(r.creditsCharged ? 'Unlocked · 1 credit used ({p} left)' : 'Unlocked · {p} credits left',{p:r.points}));
+    toast(r.usedBonus
+      ? t('Unlocked · hire bonus used, {b} free unlocks left',{b:r.bonusLeft??0})
+      : t(r.creditsCharged ? 'Unlocked · 1 credit used ({p} left)' : 'Unlocked · {p} credits left',{p:r.points}));
     if(r.points!=null) ACCOUNT.points=r.points;
     leadCache.delete(id);
     await loadLeads();
@@ -1439,7 +1447,7 @@ async function previewHire(){
       html += `<div style="color:#b42318">${t('Not recognised: {l} · try a category word or a country name',{l:r.unknownKeywords.join(', ')})}</div>`;
     if(r.sample && r.sample.length)
       html += `<div class="muted">${t('Sample: {l}',{l:r.sample.map(x=>x.co).join(' · ')})}</div>`;
-    html += `<div class="muted">${t('Unlocking a lead costs 1 credit · the 10 welcome credits cover your first 10')}</div></div>`;
+    html += `<div class="muted">${t('Unlocking a lead costs 1 credit · each hired worker includes 10 unlocks')}</div></div>`;
     box.innerHTML = html;
   }catch(e){ box.innerHTML = `<div style="color:#b42318;font-size:12.5px">${esc(errText(e.message))}</div>`; }
 }
@@ -1479,7 +1487,7 @@ async function hire(){
   try{
     const r=await api('/api/agents',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({name,keywords:kw,countries:ct})});
-    toast(t('Worker hired · {p} credits left',{p:r.points??'?'}));
+    toast(t('Worker hired · {p} credits left · {b} unlocks included',{p:r.points??'?',b:(r.bonus&&r.bonus.left)||10}));
     $('hire-name').value=''; $('hire-kw').value=''; $('hire-ct').value='';
     await Promise.all([loadAgents(),loadAccount()]);
   }catch(e){ toast(e.message); if(e.message.indexOf('Insufficient')>=0) go('credits'); }
@@ -1498,6 +1506,8 @@ async function loadAccount(){
     st.className = 'bal-status ' + (ACCOUNT.paused?'pause':'ok');
     st.textContent = ACCOUNT.paused ? t('● Paused · top up to resume') : t('● Active');
     $('cr-monthly').textContent = ACCOUNT.dailyCost ? t('{n} credits / scan cycle',{n:ACCOUNT.dailyCost}) : t('No active workers');
+    const bonus = ACCOUNT.bonus || {left:0,total:0};
+    $('cr-bonus').textContent = bonus.left > 0 ? t('Hire bonus: {n} free unlocks left',{n:bonus.left}) : '';
     renderCreditLog();
     renderRows();
   }catch(e){ /* keep UI quiet on load */ }

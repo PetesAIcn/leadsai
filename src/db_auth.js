@@ -5,6 +5,7 @@
 import { classify } from './classify.js';
 import { hashPassword, normalizeEmail } from './auth.js';
 import { normCountry } from './utils.js';
+import { bonusState } from './db_unlock.js';
 
 // ---- Users ----------------------------------------------------------------
 export async function createUser(db, { email, password, name = '' }) {
@@ -54,8 +55,10 @@ export async function getAccount(db, uid) {
   const agentCount = await db.prepare(
     'SELECT COUNT(*) c FROM agents WHERE user_id=?'
   ).bind(uid).first();
+  const bonus = await bonusState(db, uid);
   return {
     points: a?.points ?? 0,
+    bonus,
     hasRecharged: !!a?.has_recharged,
     paused: !!a?.paused,
     dailyCost: (agentCount?.c || 0) * 10,

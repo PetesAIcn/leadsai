@@ -8,6 +8,33 @@
 export const FREE_UNLOCKS = 0;
 export const EXCLUSIVE_DAYS = 7;
 
+// A worker costs 10 credits, so hiring one includes 10 unlocks: the first ten
+// reveals after a hire are free, and only after that does the balance start
+// paying again. Stored in the generic settings table as "total|used" per user,
+// so no schema change is needed.
+const bonusKey = (uid) => `bonus_unlocks_${uid}`;
+
+export async function bonusState(db, uid) {
+  try {
+    const r = await db.prepare('SELECT v FROM settings WHERE k=?').bind(bonusKey(uid)).first();
+    if (!r || !r.v) return { total: 0, used: 0, left: 0 };
+    const parts = String(r.v).split('|');
+    const total = parseInt(parts[0], 10) || 0;
+    const used = parseInt(parts[1], 10) || 0;
+    return { total, used, left: Math.max(0, total - used) };
+  } catch { return { total: 0, used: 0, left: 0 }; }
+}
+
+// Stacking hires stack the unlocks (two workers = 20 free reveals).
+export async function grantHireBonus(db, uid, n = 10) {
+  const s = await bonusState(db, uid);
+  const v = `${s.total + n}|${s.used}`;
+  await db.prepare(
+    'INSERT INTO settings(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v'
+  ).bind(bonusKey(uid), v).run();
+  return bonusState(db, uid);
+}
+
 // Map of lead_id -> primary contact for a batch of rows, but ONLY for leads the
 // user has unlocked. Never leaks contact values for locked leads. Also attaches
 // worker-exclusivity metadata so the UI can explain why a lead is locked.
@@ -139,20 +166,23 @@ export async function unlockLead(db, uid, leadId) {
     };
   }
 
-  // Every reveal is charged; FREE_UNLOCKS stays exported for the API shape.
+  // Every reveal is charged, except the free reveals bundled with a hire: a
+  // 10-credit worker brings 10 unlocks, so those leads never cost again.
   const used = await db.prepare(
     'SELECT COUNT(*) c FROM unlocked_contacts WHERE user_id=?'
   ).bind(uid).first();
   const usedCount = used?.c || 0;
   const shouldCharge = usedCount >= FREE_UNLOCKS;
+  const bonus = await bonusState(db, uid);
+  const useBonus = bonus.left > 0;
 
   // Compute the resulting balance once, then commit deduction + unlock row + log
   // in a single batch so credits can never be charged without the unlock.
   const acct = await db.prepare('SELECT points FROM account WHERE user_id=?').bind(uid).first();
-  if (shouldCharge && (acct?.points ?? 0) < 1) {
+  if (!useBonus && shouldCharge && (acct?.points ?? 0) < 1) {
     return { ok: false, error: 'Insufficient credits (need 1)', points: acct?.points ?? 0 };
   }
-  const creditsCharged = shouldCharge ? 1 : 0;
+  const creditsCharged = (shouldCharge && !useBonus) ? 1 : 0;
   const newPoints = (acct?.points ?? 0) - creditsCharged;
 
   const ops = [
@@ -166,8 +196,16 @@ export async function unlockLead(db, uid, leadId) {
       `INSERT INTO point_logs(user_id,title,delta,balance) VALUES(?,'Unlock contact','-1',?)`
     ).bind(uid, newPoints));
   }
+  if (useBonus) {
+    ops.push(db.prepare(
+      'INSERT INTO settings(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v'
+    ).bind(bonusKey(uid), `${bonus.total}|${bonus.used + 1}`));
+  }
   await db.batch(ops);
-  return { ok: true, already: false, creditsCharged, points: newPoints };
+  return {
+    ok: true, already: false, creditsCharged, points: newPoints,
+    usedBonus: useBonus, bonusLeft: Math.max(0, bonus.left - (useBonus ? 1 : 0)),
+  };
 }
 
 // List the leads a user has already unlocked (contacts included).
@@ -223,5 +261,6 @@ export async function listUnlockedLeads(db, uid, opts = {}) {
     'SELECT COUNT(*) AS c FROM unlocked_contacts WHERE user_id = ?'
   ).bind(uid).first();
 
-  return { leads: rows, total, limit, offset, used: used?.c || 0, freeUnlocks: FREE_UNLOCKS };
+  const bonus = await bonusState(db, uid);
+  return { leads: rows, total, limit, offset, used: used?.c || 0, freeUnlocks: FREE_UNLOCKS, bonus };
 }
