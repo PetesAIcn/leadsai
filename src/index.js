@@ -562,6 +562,12 @@ export default {
       url.hash = '#pricing';
       return Response.redirect(url.toString(), 301);
     }
+    // Static assets serve /zh/index.html for /zh/, but the bare /zh should
+    // resolve to the slash form so relative links and canonical stay consistent.
+    if (url.pathname === '/zh') {
+      url.pathname = '/zh/';
+      return Response.redirect(url.toString(), 301);
+    }
 
     try {
       // Cloudflare Worker static assets may skip dotfiles; serve security.txt
