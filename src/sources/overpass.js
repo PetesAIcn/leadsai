@@ -111,24 +111,17 @@ const DIR_SECTORS = [
   {
     id: 'wholesale',
     signal: 'Wholesale trade · public business listing',
-    ql: (lat, lon, r) => `node["shop"="wholesale"]["name"](around:${r},${lat},${lon});`,
+    ql: (lat, lon, r) => `node["shop"="wholesale"]["name"](around:${r},${lat},${lon});node["trade"="wholesaler"]["name"](around:${r},${lat},${lon});`,
   },
   {
+    // Local trade languages: an importer in Antwerp is a "Groothandel", in
+    // Lyon a "Grossiste", in Madrid a "Mayorista".
     id: 'importer',
     signal: 'Importer / distributor · public business listing',
-    ql: (lat, lon, r) => `node["name"~"Import|Großhandel|Grosshandel|Groothandel|Grossiste|Distributeur|Distributie|Mayorista|Wholesale|Export",i](around:${r},${lat},${lon});`,
-  },
-  {
-    id: 'beverage',
-    signal: 'Beverage trade · public business listing',
-    ql: (lat, lon, r) => `node["shop"~"beverages|wine|liquor|alcohol"]["name"]["contact:email"](around:${r},${lat},${lon});`,
-  },
-  {
-    id: 'food',
-    signal: 'Food trade · public business listing',
-    ql: (lat, lon, r) => `node["shop"~"food|cheese|deli|confectionery|greengrocer"]["name"]["contact:email"](around:${r},${lat},${lon});`,
+    ql: (lat, lon, r) => `node["name"~"Import|Großhandel|Grosshandel|Groothandel|Grossiste|Distributeur|Distributie|Mayorista|Wholesale",i](around:${r},${lat},${lon});`,
   },
 ];
+
 
 const RADIUS = 15000;
 const PER_RUN = 2; // two city×sector slices per run, fetched in parallel
