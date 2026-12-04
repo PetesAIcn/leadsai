@@ -279,13 +279,14 @@ select:disabled{opacity:.55;cursor:not-allowed}
 <body>
 <header><div class="wrap bar">
   <div class="logo">L</div>
-  <div class="brand">LeadsAI<small>Global B2B leads Artificial Intelligence</small></div>
+  <div class="brand">LeadsAI<small data-i18n="Global B2B leads Artificial Intelligence">Global B2B leads Artificial Intelligence</small></div>
   <nav class="nav">
-    <button class="on" data-page="leads">Leads</button>
-    <button data-page="agents">Digital Workers</button>
-    <button data-page="saved">My contacts</button>
-    <button data-page="credits">Credits</button>
+    <button class="on" data-page="leads" data-i18n="Leads">Leads</button>
+    <button data-page="agents" data-i18n="Digital Workers">Digital Workers</button>
+    <button data-page="saved" data-i18n="My contacts">My contacts</button>
+    <button data-page="credits" data-i18n="Credits">Credits</button>
   </nav>
+  <button class="btn small" id="langBtn" onclick="toggleLang()" style="margin-left:8px">中文</button>
   <div id="authArea" class="who"></div>
 </div></header>
 
@@ -295,16 +296,16 @@ select:disabled{opacity:.55;cursor:not-allowed}
     <h2 id="authTitle">Sign in to LeadsAI</h2>
     <p class="sub" id="authSub">Manage your workers, credits and saved leads.</p>
     <form id="authForm" onsubmit="submitAuth(event)" novalidate>
-      <label for="authEmail">Email</label>
-      <input id="authEmail" type="text" inputmode="email" autocomplete="email" placeholder="you@company.com">
+      <label for="authEmail" data-i18n="Email">Email</label>
+      <input id="authEmail" type="text" inputmode="email" autocomplete="email" placeholder="you@company.com" data-i18n-ph="you@company.com">
       <div id="nameField" style="display:none">
-        <label for="authName">Name (optional)</label>
-        <input id="authName" type="text" autocomplete="name" placeholder="Your name">
+        <label for="authName" data-i18n="Name (optional)">Name (optional)</label>
+        <input id="authName" type="text" autocomplete="name" placeholder="Your name" data-i18n-ph="Your name">
       </div>
-      <label for="authPwd">Password</label>
-      <input id="authPwd" type="password" autocomplete="current-password" placeholder="At least 8 characters">
+      <label for="authPwd" data-i18n="Password">Password</label>
+      <input id="authPwd" type="password" autocomplete="current-password" placeholder="At least 8 characters" data-i18n-ph="At least 8 characters">
       <div id="codeField" style="display:none">
-        <label for="authCode">Email verification code</label>
+        <label for="authCode" data-i18n="Email verification code">Email verification code</label>
         <div class="code-row">
           <input id="authCode" class="code-input" type="text" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="one-time-code">
           <button type="button" class="btn code-btn" id="sendCodeBtn" onclick="sendCode()">Send code</button>
@@ -312,7 +313,7 @@ select:disabled{opacity:.55;cursor:not-allowed}
         <div class="sub" id="codeHint" style="margin-top:5px"></div>
       </div>
       <div id="turnstileField" class="turnstile-wrap" style="display:none">
-        <div class="cap-label">Security check</div>
+        <div class="cap-label" data-i18n="Security check">Security check</div>
         <div id="cfTurnstile" class="cf-turnstile" data-sitekey="0x4AAAAAAGZxNwbgnQiTRs2M"></div>
       </div>
       <button class="btn primary" type="submit" id="authSubmit">Sign in</button>
@@ -325,20 +326,20 @@ select:disabled{opacity:.55;cursor:not-allowed}
 <main class="wrap">
   <section class="page on" id="page-leads">
     <div class="hero">
-      <div><h1>Lead workspace</h1><p>Discover overseas buyers, business prospects and hiring signals from free public sources.</p></div>
+      <div><h1 data-i18n="Lead workspace">Lead workspace</h1><p data-i18n="Discover overseas buyers, business prospects and hiring signals from free public sources.">Discover overseas buyers, business prospects and hiring signals from free public sources.</p></div>
     </div>
     <div id="agent-filter-bar" class="filter-bar" style="display:none"></div>
     <div class="cards">
-      <div class="card"><div class="k">Total leads</div><div class="v" id="s-total">—</div><div class="s">all public sources</div></div>
-      <div class="card"><div class="k">With phone</div><div class="v" id="s-phone">—</div><div class="s">direct contact available</div></div>
-      <div class="card"><div class="k">Buyer signals</div><div class="v" id="s-buyer">—</div><div class="s">public procurement</div></div>
-      <div class="card"><div class="k">Prospects</div><div class="v" id="s-prospect">—</div><div class="s">business entities</div></div>
-      <div class="card"><div class="k">Latest scan</div><div class="v" id="s-latest" style="font-size:15px;padding-top:9px">—</div><div class="s">automatic + manual</div></div>
+      <div class="card"><div class="k" data-i18n="Total leads">Total leads</div><div class="v" id="s-total">—</div><div class="s" data-i18n="all public sources">all public sources</div></div>
+      <div class="card"><div class="k" data-i18n="With phone">With phone</div><div class="v" id="s-phone">—</div><div class="s" data-i18n="direct contact available">direct contact available</div></div>
+      <div class="card"><div class="k" data-i18n="Buyer signals">Buyer signals</div><div class="v" id="s-buyer">—</div><div class="s" data-i18n="public procurement">public procurement</div></div>
+      <div class="card"><div class="k" data-i18n="Prospects">Prospects</div><div class="v" id="s-prospect">—</div><div class="s" data-i18n="business entities">business entities</div></div>
+      <div class="card"><div class="k" data-i18n="Latest scan">Latest scan</div><div class="v" id="s-latest" style="font-size:15px;padding-top:9px">—</div><div class="s" data-i18n="automatic + manual">automatic + manual</div></div>
     </div>
     <div class="toolbar">
-      <input id="q" class="search" placeholder="Search company, title or summary…">
-      <select id="country"><option value="">All countries</option></select>
-      <select id="cls"><option value="">All types</option><option value="buyer">Buyer signal</option><option value="prospect">Business prospect</option><option value="hiring">Hiring signal</option><option value="neutral">Neutral</option></select>
+      <input id="q" class="search" placeholder="Search company, title or summary…" data-i18n-ph="Search company, title or summary…">
+      <select id="country"><option value="" data-i18n="All countries">All countries</option></select>
+      <select id="cls"><option value="" data-i18n="All types">All types</option><option value="buyer" data-i18n="Buyer signal">Buyer signal</option><option value="prospect" data-i18n="Business prospect">Business prospect</option><option value="hiring" data-i18n="Hiring signal">Hiring signal</option><option value="neutral" data-i18n="Neutral">Neutral</option></select>
       <div class="scan">
         <button class="btn small" onclick="scan('ted')">TED</button>
         <button class="btn small" onclick="scan('greenhouse')">Greenhouse</button>
@@ -347,7 +348,7 @@ select:disabled{opacity:.55;cursor:not-allowed}
       </div>
     </div>
     <table class="lead-table">
-      <thead><tr><th>Company</th><th>Location</th><th>Signal</th><th>Type</th><th>Contact</th><th>Source</th><th>Date</th><th></th></tr></thead>
+      <thead><tr><th data-i18n="Company">Company</th><th data-i18n="Location">Location</th><th data-i18n="Signal">Signal</th><th data-i18n="Type">Type</th><th data-i18n="Contact">Contact</th><th data-i18n="Source">Source</th><th data-i18n="Date">Date</th><th></th></tr></thead>
       <tbody id="rows"><tr><td colspan="8" class="empty">Loading leads…</td></tr></tbody>
     </table>
     <div class="pager" id="pager">
@@ -465,6 +466,181 @@ select:disabled{opacity:.55;cursor:not-allowed}
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------------- i18n (P0: nav, sign-in, lead list, lead drawer) ----------------
+   Keys are the English source strings themselves, so a missing entry falls back
+   to English automatically and there is never a "missing translation" blank. */
+const I18N = { zh: {
+  "Global B2B leads Artificial Intelligence": "公开数据做的 B2B 线索工作台",
+  "Leads": "线索",
+  "Digital Workers": "数字员工",
+  "My contacts": "我的联系人",
+  "Credits": "额度",
+
+  "Sign in to LeadsAI": "登录 LeadsAI",
+  "Manage your workers, credits and saved leads.": "管理你的数字员工、额度和已解锁的联系人。",
+  "Create your account": "创建账号",
+  "Start with 100 free credits. No credit card, no subscription.": "送 100 免费额度，不用绑卡，不订阅。",
+  "Email": "邮箱",
+  "Name (optional)": "姓名（选填）",
+  "Password": "密码",
+  "Email verification code": "邮箱验证码",
+  "Security check": "安全验证",
+  "Sign in": "登录",
+  "Create account": "创建账号",
+  "Already have an account?": "已有账号？",
+  "New here?": "第一次来？",
+  "Create an account": "注册一个",
+  "Sign in / Register": "登录 / 注册",
+  "Sign out": "退出",
+  "Send code": "发送验证码",
+  "Sending…": "发送中…",
+  "Please wait…": "请稍等…",
+
+  "Lead workspace": "线索工作台",
+  "Discover overseas buyers, business prospects and hiring signals from free public sources.": "从免费公开数据里发现海外买家、潜在客户和招聘信号。",
+  "Total leads": "全部线索",
+  "all public sources": "全部公开源",
+  "With phone": "有电话",
+  "direct contact available": "可直接联系",
+  "Buyer signals": "买方信号",
+  "public procurement": "公开采购公告",
+  "Prospects": "潜在客户",
+  "business entities": "企业实体",
+  "Latest scan": "最近扫描",
+  "automatic + manual": "自动 + 手动",
+  "All countries": "全部国家",
+  "All types": "全部类型",
+  "Buyer signal": "买方信号",
+  "Business prospect": "潜在客户",
+  "Hiring signal": "招聘信号",
+  "Neutral": "中性",
+  "Company": "公司",
+  "Location": "地区",
+  "Signal": "信号",
+  "Type": "类型",
+  "Contact": "联系方式",
+  "Source": "来源",
+  "Date": "日期",
+  "Loading leads…": "正在加载线索…",
+  "No leads yet. Run a scan above.": "还没有线索，点上面的扫描按钮跑一次。",
+
+  "Loading this lead…": "正在加载这条线索…",
+  "Google search": "谷歌搜索",
+  "Source page": "来源页面",
+  "Map": "地图",
+  "Profile": "概况",
+  "Score": "评分",
+  "Stage": "阶段",
+  "Before you unlock": "解锁之前",
+  "Summary": "摘要",
+  "Public contact": "公开联系方式",
+  "New": "新线索",
+  "Contacted": "已联系",
+  "Qualified": "已确认",
+  "Won": "已成交",
+  "Reserved": "已占用",
+  "Unlock": "解锁",
+  "you@company.com": "你的工作邮箱",
+  "Your name": "你的称呼",
+  "At least 8 characters": "至少 8 位",
+  "Search company, title or summary…": "搜索公司、标题或摘要…",
+  "View →": "查看 →",
+  "No public contact published.": "这条记录未公布公开联系方式。",
+  "These open once this lead is unlocked. Company, country and source type stay visible here so you can still judge it before spending a credit.": "解锁这条线索后这些链接才会打开。公司、国家、来源类型一直可见，方便你先判断值不值得花 1 个额度。",
+  "Company, country and the original source are public — all three checks are open for this lead.": "公司、国家、原始来源都是公开的，这条的三个核对入口已全部可用。",
+  "Reserved by another worker's owner · unlocks in {n} day(s).": "被其他用户的数字员工占用，{n} 天后解锁。",
+  "Mined by your worker · yours alone for {n} more day(s)": "由你的数字员工挖到 · 独占还剩 {n} 天",
+  "Contacts locked. Unlock now · first {n} free": "联系方式未解锁。立即解锁 · 前 {n} 条免费",
+  "Your worker · {n}d": "你的员工 · {n} 天",
+  "Reserved · {n}d": "已占用 · {n} 天",
+  "Unlocks in {n} day(s)": "{n} 天后解锁",
+  "First {n} unlocks are free": "前 {n} 次解锁免费",
+  "{from}–{to} of {total} · page {p}/{pages}": "{from}–{to} / 共 {total} 条 · 第 {p}/{pages} 页",
+  "Resend {n}s": "{n} 秒后重发",
+  "Code sent to {email} · expires in {m} min": "验证码已发送到 {email}，{m} 分钟内有效",
+
+  "Sign in to continue": "请先登录",
+  "Sign in to unlock contacts": "登录后才能解锁联系方式",
+  "Verification code sent": "验证码已发送",
+  "Welcome! 100 credits added.": "注册成功，已送 100 额度。",
+  "Signed in.": "已登录。",
+  "Signed out.": "已退出。",
+  "Unlocked · 1 credit used ({p} left)": "已解锁 · 消耗 1 额度（剩余 {p}）",
+  "Unlocked free · {p} credits left": "免费解锁 · 剩余 {p} 额度",
+  "Enter a valid email first": "请先填写有效邮箱",
+  "Security check is still loading. Please try again in a moment.": "安全验证还在加载，请几秒后再试。",
+  "Email is required": "请填写邮箱",
+  "Enter a valid email address": "邮箱格式不正确",
+  "Password is required": "请填写密码",
+  "Password must be at least 8 characters": "密码至少 8 位",
+  "Enter the 6-digit code sent to your email": "请输入邮件里的 6 位验证码",
+  "Mined by your worker — only you can unlock it": "你的数字员工挖到的 · 只有你能解锁",
+  "Mined by another user's worker — locked for you": "其他用户的数字员工挖到的 · 你暂时不能解锁"
+}, err: {
+  "Insufficient credits": "额度不足，去「额度」页充值",
+  "invalid email or password": "邮箱或密码不正确",
+  "an account with this email already exists": "这个邮箱已经注册过，直接登录即可",
+  "valid email is required": "请填写有效邮箱",
+  "password must be at least 8 characters": "密码至少 8 位",
+  "A 6-digit verification code is required": "请输入 6 位验证码",
+  "Wrong code.": "验证码不正确",
+  "Code expired. Request a new one.": "验证码已过期，请重新获取",
+  "Too many attempts. Request a new code.": "尝试次数过多，请重新获取验证码",
+  "No verification code. Request one first.": "请先获取验证码",
+  "Email service is not configured": "邮件服务暂未配置",
+  "Please sign in to continue": "请先登录",
+  "not authenticated": "请先登录"
+} };
+
+let LANG = (function(){
+  try{
+    const q = new URLSearchParams(location.search).get('lang');
+    if(q === 'zh' || q === 'en'){ localStorage.setItem('ls_lang', q); return q; }
+    const saved = localStorage.getItem('ls_lang');
+    if(saved === 'zh' || saved === 'en') return saved;
+    if(/leadsai\.cc\/zh/i.test(document.referrer || '')) return 'zh';
+  }catch(e){}
+  return 'en';
+})();
+
+function t(s, vars){
+  const zh = (LANG === 'zh' && I18N.zh[s]) ? I18N.zh[s] : s;
+  if(!vars) return zh;
+  return String(zh).replace(/\{(\w+)\}/g, (m, k) => (vars[k] != null ? vars[k] : m));
+}
+// Translate server-side error strings we know about; anything else passes through.
+function errText(m){
+  const raw = String(m == null ? '' : m);
+  if(LANG !== 'zh') return raw;
+  const hit = Object.keys(I18N.err).find(k => raw.indexOf(k) !== -1);
+  return hit ? I18N.err[hit] : raw;
+}
+function applyI18n(root){
+  const r = root || document;
+  r.querySelectorAll('[data-i18n]').forEach(function(el){ el.textContent = t(el.getAttribute('data-i18n')); });
+  r.querySelectorAll('[data-i18n-ph]').forEach(function(el){ el.setAttribute('placeholder', t(el.getAttribute('data-i18n-ph'))); });
+}
+function syncLangChrome(){
+  document.documentElement.lang = LANG === 'zh' ? 'zh-CN' : 'en';
+  if(LANG === 'zh') document.title = 'LeadsAI · 线索工作台';
+  const b = document.getElementById('langBtn');
+  if(b) b.textContent = LANG === 'zh' ? 'English' : '中文';
+}
+const CT_ZH = { email: '邮箱', phone: '电话', website: '官网' };
+function ctLabel(v){
+  const k = String(v || '').toLowerCase();
+  return LANG === 'zh' ? (CT_ZH[k] || v) : v;
+}
+const CLS_ZH = { buyer: '买方', hiring: '招聘', prospect: '潜在客户', neutral: '中性' };
+function clLabel(v){
+  const k = String(v || 'neutral');
+  return LANG === 'zh' ? (CLS_ZH[k] || k) : k;
+}
+function toggleLang(){
+  try{ localStorage.setItem('ls_lang', LANG === 'zh' ? 'en' : 'zh'); }catch(e){}
+  location.reload();
+}
 let LEADS = [], AGENTS = [];
 let ACCOUNT = { points: 0, hasRecharged: false, paused: false, dailyCost: 0, logs: [] };
 let FREE_PEEK_DISPLAY = 10;  // overridden by /api/leads freeUnlocks
@@ -477,7 +653,7 @@ function getToken(){ return localStorage.getItem(TOKEN_KEY)||''; }
 function setToken(t){ t ? localStorage.setItem(TOKEN_KEY,t) : localStorage.removeItem(TOKEN_KEY); }
 
 function debounceFn(fn,ms){let t;return function(){clearTimeout(t);t=setTimeout(fn,ms);};}
-function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('on'); setTimeout(()=>t.classList.remove('on'),2200); }
+function toast(msg){ const el=$('toast'); el.textContent=errText(msg); el.classList.add('on'); setTimeout(()=>el.classList.remove('on'),2200); }
 
 async function api(path, opts={}){
   opts.headers = opts.headers||{};
@@ -497,9 +673,9 @@ function renderAuth(){
   const area=$('authArea');
   if(USER){
     area.innerHTML = `<span title="${esc(USER.email||'')}">${esc((USER.email||'').split('@')[0])}</span>
-      <button class="btn small" onclick="logout()">Sign out</button>`;
+      <button class="btn small" onclick="logout()">${t('Sign out')}</button>`;
   }else{
-    area.innerHTML = `<button class="auth-btn" onclick="openAuth('login')">Sign in / Register</button>`;
+    area.innerHTML = `<button class="auth-btn" onclick="openAuth('login')">${t('Sign in / Register')}</button>`;
   }
 }
 const TURNSTILE_SITEKEY = '0x4AAAAAAGZxNwbgnQiTRs2M';
@@ -534,19 +710,19 @@ function turnstileToken(){
 function openAuth(mode){
   AUTH_MODE=mode;
   $('authErr').textContent='';
-  $('authTitle').textContent = mode==='register'?'Create your account':'Sign in to LeadsAI';
-  $('authSub').textContent = mode==='register'?'Start with 100 free credits. No credit card, no subscription.':'Manage your workers, credits and saved leads.';
-  $('authSubmit').textContent = mode==='register'?'Create account':'Sign in';
+  $('authTitle').textContent = t(mode==='register'?'Create your account':'Sign in to LeadsAI');
+  $('authSub').textContent = t(mode==='register'?'Start with 100 free credits. No credit card, no subscription.':'Manage your workers, credits and saved leads.');
+  $('authSubmit').textContent = t(mode==='register'?'Create account':'Sign in');
   $('nameField').style.display = mode==='register'?'block':'none';
   $('codeField').style.display = mode==='register'?'block':'none';
   $('turnstileField').style.display = mode==='register'?'block':'none';
   $('codeHint').textContent='';
   $('authCode').value='';
-  $('sendCodeBtn').disabled=false; $('sendCodeBtn').textContent='Send code';
+  $('sendCodeBtn').disabled=false; $('sendCodeBtn').textContent=t('Send code');
   $('authPwd').autocomplete = mode==='register'?'new-password':'current-password';
   $('authSwitch').innerHTML = mode==='register'
-    ? `Already have an account? <a onclick="openAuth('login')">Sign in</a>`
-    : `New here? <a onclick="openAuth('register')">Create an account</a>`;
+    ? `${t('Already have an account?')} <a onclick="openAuth('login')">${t('Sign in')}</a>`
+    : `${t('New here?')} <a onclick="openAuth('register')">${t('Create an account')}</a>`;
   $('authMask').classList.add('on');
   lockBodyScroll(true);
   if(mode==='register'){ resetTurnstile(); waitTurnstile(); }
@@ -561,14 +737,14 @@ $('authMask').addEventListener('click',e=>{ e.stopPropagation(); });
 async function sendCode(){
   const err=$('authErr'); err.textContent='';
   const email=$('authEmail').value.trim();
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ err.textContent='Enter a valid email first'; return; }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ err.textContent=t('Enter a valid email first'); return; }
   const cfTurnstile=turnstileToken();
-  if(!cfTurnstile){ err.textContent='Security check is still loading. Please try again in a moment.'; return; }
-  const btn=$('sendCodeBtn'); btn.disabled=true; btn.textContent='Sending…';
+  if(!cfTurnstile){ err.textContent=t('Security check is still loading. Please try again in a moment.'); return; }
+  const btn=$('sendCodeBtn'); btn.disabled=true; btn.textContent=t('Sending…');
   try{
     const d=await api('/api/auth/send-code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,cfTurnstile})});
-    $('codeHint').textContent=`Code sent to ${email} · expires in ${Math.round((d.expiresIn||600)/60)} min`;
-    toast('Verification code sent');
+    $('codeHint').textContent=t('Code sent to {email} · expires in {m} min',{email:email,m:Math.round((d.expiresIn||600)/60)});
+    toast(t('Verification code sent'));
     resetTurnstile();
     $('authCode').focus();
   }catch(e){ err.textContent=e.message; resetTurnstile(); }
@@ -576,8 +752,8 @@ async function sendCode(){
     btn.disabled=false;
     // Cooldown countdown so the user knows when they can resend.
     let left=60;
-    btn.textContent=`Resend ${left}s`;
-    const iv=setInterval(()=>{ left--; if(left<=0){ clearInterval(iv); btn.textContent='Send code'; } else btn.textContent=`Resend ${left}s`; },1000);
+    btn.textContent=t('Resend {n}s',{n:left});
+    const iv=setInterval(()=>{ left--; if(left<=0){ clearInterval(iv); btn.textContent=t('Send code'); } else btn.textContent=t('Resend {n}s',{n:left}); },1000);
   }
 }
 
@@ -586,19 +762,19 @@ async function submitAuth(ev){
   const err=$('authErr'); err.textContent='';
   const email=$('authEmail').value.trim();
   const password=$('authPwd').value;
-  if(!email){ err.textContent='Email is required'; return; }
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ err.textContent='Enter a valid email address'; return; }
-  if(!password){ err.textContent='Password is required'; return; }
+  if(!email){ err.textContent=t('Email is required'); return; }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ err.textContent=t('Enter a valid email address'); return; }
+  if(!password){ err.textContent=t('Password is required'); return; }
   const body = {email,password};
   if(AUTH_MODE==='register'){
-    if(password.length<8){ err.textContent='Password must be at least 8 characters'; return; }
+    if(password.length<8){ err.textContent=t('Password must be at least 8 characters'); return; }
     body.name=$('authName').value.trim();
     body.code=$('authCode').value.trim();
-    if(!/^\d{6}$/.test(body.code)){ err.textContent='Enter the 6-digit code sent to your email'; return; }
+    if(!/^\d{6}$/.test(body.code)){ err.textContent=t('Enter the 6-digit code sent to your email'); return; }
     body.cfTurnstile=turnstileToken();
-    if(!body.cfTurnstile){ err.textContent='Security check is still loading. Please try again in a moment.'; return; }
+    if(!body.cfTurnstile){ err.textContent=t('Security check is still loading. Please try again in a moment.'); return; }
   }
-  const btn=$('authSubmit'); btn.disabled=true; btn.textContent='Please wait…';
+  const btn=$('authSubmit'); btn.disabled=true; btn.textContent=t('Please wait…');
   try{
     const d = await api('/api/auth/'+(AUTH_MODE==='register'?'register':'login'),{
       method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)
@@ -606,17 +782,17 @@ async function submitAuth(ev){
     setToken(d.token); USER=d.user||{email};
     closeAuth(); renderAuth();
     await loadAccount();
-    toast(AUTH_MODE==='register'?'Welcome! 100 credits added.':'Signed in.');
+    toast(t(AUTH_MODE==='register'?'Welcome! 100 credits added.':'Signed in.'));
     await Promise.all([loadAgents(),loadLeads()]);
-  }catch(e){ err.textContent=e.message; if(AUTH_MODE==='register') resetTurnstile(); }
-  finally{ btn.disabled=false; btn.textContent=AUTH_MODE==='register'?'Create account':'Sign in'; }
+  }catch(e){ err.textContent=errText(e.message); if(AUTH_MODE==='register') resetTurnstile(); }
+  finally{ btn.disabled=false; btn.textContent=t(AUTH_MODE==='register'?'Create account':'Sign in'); }
 }
 async function logout(){
   try{ await api('/api/auth/logout',{method:'POST'}); }catch(e){}
   setToken(''); USER=null; ACCOUNT={points:0,hasRecharged:false,paused:false,dailyCost:0,logs:[]};
   renderAuth();
   await loadAgents();
-  toast('Signed out.');
+  toast(t('Signed out.'));
 }
 async function restoreSession(){
   if(!getToken()){ renderAuth(); return; }
@@ -628,7 +804,7 @@ async function restoreSession(){
 function requireAuth(){
   if(USER) return true;
   openAuth('login');
-  toast('Sign in to continue');
+  toast(t('Sign in to continue'));
   return false;
 }
 
@@ -716,7 +892,7 @@ function renderPager(){
   if(LEAD_PAGE > pages) LEAD_PAGE = pages;
   const from = LEAD_TOTAL ? (LEAD_PAGE-1)*PAGE_SIZE+1 : 0;
   const to = Math.min(LEAD_PAGE*PAGE_SIZE, LEAD_TOTAL);
-  $('page-info').textContent = `${from}–${to} of ${LEAD_TOTAL} · page ${LEAD_PAGE}/${pages}`;
+  $('page-info').textContent = t('{from}–{to} of {total} · page {p}/{pages}',{from:from,to:to,total:LEAD_TOTAL,p:LEAD_PAGE,pages:pages});
   const btn = (label, page, opts={})=>{
     const {current=false, disabled=false, arrow=false}=opts;
     const cls='btn small'+(current?' page-num current':'')+(arrow?' page-num':'');
@@ -744,10 +920,10 @@ function changePage(delta){ goPage(LEAD_PAGE+delta); }
 
 // Unlock one lead's contact. Backend enforces: 10 free, then 1 credit each.
 async function unlockContact(id){
-  if(!USER){ toast('Sign in to unlock contacts'); openAuth('login'); return; }
+  if(!USER){ toast(t('Sign in to unlock contacts')); openAuth('login'); return; }
   try{
     const r = await api('/api/leads/'+id+'/unlock',{method:'POST'});
-    toast(r.creditsCharged ? `Unlocked · 1 credit used (${r.points} left)` : `Unlocked free · ${r.points} credits left`);
+    toast(t(r.creditsCharged ? 'Unlocked · 1 credit used ({p} left)' : 'Unlocked free · {p} credits left',{p:r.points}));
     if(r.points!=null) ACCOUNT.points=r.points;
     leadCache.delete(id);
     await loadLeads();
@@ -761,12 +937,12 @@ async function unlockContact(id){
 
 function exclusiveBadge(x){
   if(x.unlocked) return '';
-  if(x.exclusiveMine) return `<span class="badge-excl mine" title="Mined by your worker — only you can unlock it">Your worker · ${x.exclusiveDaysLeft}d</span>`;
-  if(x.exclusiveByOther) return `<span class="badge-excl other" title="Mined by another user's worker — locked for you">Reserved · ${x.otherDaysLeft}d</span>`;
+  if(x.exclusiveMine) return `<span class="badge-excl mine" title="${t('Mined by your worker — only you can unlock it')}">${t('Your worker · {n}d',{n:x.exclusiveDaysLeft})}</span>`;
+  if(x.exclusiveByOther) return `<span class="badge-excl other" title="${t('Mined by another user\'s worker — locked for you')}">${t('Reserved · {n}d',{n:x.otherDaysLeft})}</span>`;
   return '';
 }
 function renderRows(){
-  if(!LEADS.length){ $('rows').innerHTML='<tr><td colspan="8" class="empty">No leads yet. Run a scan above.</td></tr>'; return; }
+  if(!LEADS.length){ $('rows').innerHTML='<tr><td colspan="8" class="empty">'+t('No leads yet. Run a scan above.')+'</td></tr>'; return; }
   $('rows').innerHTML = LEADS.map(x=>{
     const cls=x.classification||'neutral';
     const unlocked = !!x.unlocked;
@@ -774,18 +950,18 @@ function renderRows(){
     const blocked = !unlocked && x.exclusiveByOther && !x.exclusiveMine;
     let contactCell;
     if(unlocked) contactCell = esc(String(contact).slice(0,26));
-    else if(blocked) contactCell = `<span class="muted" title="Unlocks in ${x.otherDaysLeft} day(s)">🔒 Reserved</span>`;
-    else contactCell = `<span class="link" onclick="event.stopPropagation();unlockContact(${x.id})" title="First ${FREE_PEEK_DISPLAY} unlocks are free">🔓 Unlock</span>`;
+    else if(blocked) contactCell = `<span class="muted" title="${t('Unlocks in {n} day(s)',{n:x.otherDaysLeft})}">🔒 ${t('Reserved')}</span>`;
+    else contactCell = `<span class="link" onclick="event.stopPropagation();unlockContact(${x.id})" title="${t('First {n} unlocks are free',{n:FREE_PEEK_DISPLAY})}">🔓 ${t('Unlock')}</span>`;
     const badge = exclusiveBadge(x);
     return `<tr data-lead="${x.id}" onclick="openLead(${x.id})">
       <td data-label="Company"><div class="co" title="${esc(x.co)}">${esc(x.co)}</div><div class="sub">${esc(x.source_name)}${badge?' · '+badge:''}</div></td>
       <td data-label="Location"><div>${esc(x.country||'—')}</div><div class="sub" title="${esc(x.region)}">${esc((x.region||'').slice(0,26))}</div></td>
       <td data-label="Signal"><div style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(x.signal)}">${esc(x.signal)}</div></td>
-      <td data-label="Type"><span class="tag ${cls}">${cls}</span></td>
+      <td data-label="Type"><span class="tag ${cls}">${clLabel(cls)}</span></td>
       <td data-label="Contact">${contactCell}</td>
       <td data-label="Source">${esc(x.source_name)}</td>
       <td data-label="Date" class="muted">${esc(x.date)}</td>
-      <td><span class="link">View →</span></td>
+      <td><span class="link">${t('View →')}</span></td>
     </tr>`;
   }).join('');
 }
@@ -809,7 +985,7 @@ async function openLead(id){
   try{
     let x = (hit && Date.now()-hit.t < 30000) ? hit.data : null;
     if (!x) {
-      $('sheet').innerHTML = `<button class="close" onclick="closeDrawer()">×</button><div class="ldr"><div class="spin"></div><span>Loading this lead…</span></div>`;
+      $('sheet').innerHTML = `<button class="close" onclick="closeDrawer()">×</button><div class="ldr"><div class="spin"></div><span>${t('Loading this lead…')}</span></div>`;
       $('drawer').classList.add('on');
       lockBodyScroll(true);
       lockedScroll = true;
@@ -819,10 +995,10 @@ async function openLead(id){
     // Public checks you can run before spending a credit.
     const gq = encodeURIComponent(x.co + ' ' + (x.country || ''));
     const verifyLinks = [
-      ['Google search', 'https://www.google.com/search?q=' + gq],
+      [t('Google search'), 'https://www.google.com/search?q=' + gq],
       ['LinkedIn', 'https://www.linkedin.com/search/results/companies/?keywords=' + encodeURIComponent(x.co)],
     ];
-    if (x.intent_url) verifyLinks.push(['Source page', x.intent_url]);
+    if (x.intent_url) verifyLinks.push([t('Source page'), x.intent_url]);
     let map = '';
     if (x.lat != null && x.lon != null && Number.isFinite(+x.lat) && Number.isFinite(+x.lon)) {
       map = `https://www.google.com/maps/search/?api=1&query=${x.lat},${x.lon}`;
@@ -835,43 +1011,43 @@ async function openLead(id){
       contacts = publicContacts(x.contacts).map(c=>{
           const isWeb = /Website/i.test(c.type||'');
           const val = isWeb ? `<a class="ext" href="${esc(c.value)}" target="_blank" rel="noopener">${esc(c.value)}</a>` : esc(c.value);
-          return `<div class="ct"><span class="type">${esc(c.type)}</span><span class="val">${val}</span></div>`;
-        }).join('') || '<div class="muted">No public contact published.</div>';
+          return `<div class="ct"><span class="type">${esc(ctLabel(c.type))}</span><span class="val">${val}</span></div>`;
+        }).join('') || '<div class="muted">'+t('No public contact published.')+'</div>';
     } else if(blocked){
-      contacts = `<div class="locked" style="padding:14px 0">🔒 Reserved by another worker's owner · unlocks in ${x.otherDaysLeft} day(s).</div>`;
+      contacts = `<div class="locked" style="padding:14px 0">🔒 ${t('Reserved by another worker\'s owner · unlocks in {n} day(s).',{n:x.otherDaysLeft})}</div>`;
     } else {
-      const mineNote = x.exclusiveMine ? `<div class="badge-excl mine" style="display:inline-block;margin-bottom:8px">Mined by your worker · yours alone for ${x.exclusiveDaysLeft} more day(s)</div><br>` : '';
-      contacts = `${mineNote}<div class="locked" style="padding:14px 0">🔒 Contacts locked. <span class="link" onclick="unlockContact(${id})">Unlock now · first ${FREE_PEEK_DISPLAY} free</span></div>`;
+      const mineNote = x.exclusiveMine ? `<div class="badge-excl mine" style="display:inline-block;margin-bottom:8px">${t('Mined by your worker · yours alone for {n} more day(s)',{n:x.exclusiveDaysLeft})}</div><br>` : '';
+      contacts = `${mineNote}<div class="locked" style="padding:14px 0">🔒 ${t('Contacts locked. Unlock now · first {n} free',{n:FREE_PEEK_DISPLAY})}</div>`;
     }
     $('sheet').innerHTML = `
       <button class="close" onclick="closeDrawer()">×</button>
       <h2>${esc(x.co)}</h2>
       <div class="muted">${esc(x.signal)} · ${esc(x.date)}</div>
-      <div style="margin-top:12px"><span class="tag ${x.classification}">${esc(x.classification)}</span> <span class="tag">${esc(x.source_name)}</span>${blocked?' <span class="badge-excl other">Reserved · '+x.otherDaysLeft+'d</span>':''}</div>
-      <div class="sec"><h3>Profile</h3>
-        <div class="kv"><span class="k">Location</span><b>${esc(x.country||'—')} ${esc(x.region||'')}</b></div>
-        <div class="kv"><span class="k">Score</span><b>${x.score??70}</b></div>
-        <div class="kv"><span class="k">Stage</span>
+      <div style="margin-top:12px"><span class="tag ${x.classification}">${esc(clLabel(x.classification))}</span> <span class="tag">${esc(x.source_name)}</span>${blocked?' <span class="badge-excl other">'+t('Reserved · {n}d',{n:x.otherDaysLeft})+'</span>':''}</div>
+      <div class="sec"><h3>${t('Profile')}</h3>
+        <div class="kv"><span class="k">${t('Location')}</span><b>${esc(x.country||'—')} ${esc(x.region||'')}</b></div>
+        <div class="kv"><span class="k">${t('Score')}</span><b>${x.score??70}</b></div>
+        <div class="kv"><span class="k">${t('Stage')}</span>
           <select onchange="saveStage(${id},this.value)">
-            ${['New','Contacted','Qualified','Won'].map(s=>`<option ${s===stage?'selected':''}>${s}</option>`).join('')}
+            ${['New','Contacted','Qualified','Won'].map(s=>`<option value="${s}" ${s===stage?'selected':''}>${t(s)}</option>`).join('')}
           </select>
         </div>
       </div>
-      <div class="sec"><h3>Before you unlock</h3>
+      <div class="sec"><h3>${t('Before you unlock')}</h3>
         <div class="vrow">
           ${verifyLinks.map(([label,url])=> notYet
             ? `<span class="vchip off" title="Unlocks with this lead">${label} <span class="lk">🔒</span></span>`
             : `<a class="vchip" href="${esc(url)}" target="_blank" rel="noopener">${label} ↗</a>`).join('')}
           ${map?(notYet
-            ? `<span class="vchip off" title="Unlocks with this lead">Map <span class="lk">🔒</span></span>`
-            : `<a class="vchip" href="${esc(map)}" target="_blank" rel="noopener">Map ↗</a>`):''}
+            ? `<span class="vchip off" title="Unlocks with this lead">${t('Map')} <span class="lk">🔒</span></span>`
+            : `<a class="vchip" href="${esc(map)}" target="_blank" rel="noopener">${t('Map')} ↗</a>`):''}
         </div>
         <div class="vnote">${notYet
-          ? 'These open once this lead is unlocked. Company, country and source type stay visible here so you can still judge it before spending a credit.'
-          : 'Company, country and the original source are public — all three checks are open for this lead.'}</div>
+          ? t('These open once this lead is unlocked. Company, country and source type stay visible here so you can still judge it before spending a credit.')
+          : t('Company, country and the original source are public — all three checks are open for this lead.')}</div>
       </div>
-      <div class="sec"><h3>Summary</h3><div class="evidence">${esc(x.snippet)}</div></div>
-      <div class="sec"><h3>Public contact</h3>${contacts}</div>`;
+      <div class="sec"><h3>${t('Summary')}</h3><div class="evidence">${esc(x.snippet)}</div></div>
+      <div class="sec"><h3>${t('Public contact')}</h3>${contacts}</div>`;
     $('drawer').classList.add('on');
     if(!lockedScroll) lockBodyScroll(true);
   }catch(e){ toast(e.message); }
@@ -1184,6 +1360,8 @@ try{
 }catch(e){}
 
 // Restore session first, then load views. Lead pool is public; account/workers need auth.
+applyI18n();
+syncLangChrome();
 (async function init(){
   activatePage(pageFromUrl());   // restore the tab the user was on before refresh
   await restoreSession();
