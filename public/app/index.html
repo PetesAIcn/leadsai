@@ -632,6 +632,11 @@ function ctLabel(v){
   const k = String(v || '').toLowerCase();
   return LANG === 'zh' ? (CT_ZH[k] || v) : v;
 }
+const SIG_ZH = { 'public procurement notice': '公开采购公告' };
+function sigLabel(v){
+  if(LANG !== 'zh' || !v) return v || '';
+  return SIG_ZH[String(v).toLowerCase()] || v;
+}
 const CLS_ZH = { buyer: '买方', hiring: '招聘', prospect: '潜在客户', neutral: '中性' };
 function clLabel(v){
   const k = String(v || 'neutral');
@@ -866,7 +871,7 @@ async function loadLeads(){
     // 国家下拉累积所有已见国家，不随分页重建为空
     LEADS.forEach(x=>{ if(x.country) ALL_COUNTRIES.add(x.country); });
     const sel=$('country'), cur=sel.value;
-    sel.innerHTML='<option value="">All countries</option>'+[...ALL_COUNTRIES].sort().map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
+    sel.innerHTML='<option value="">'+t('All countries')+'</option>'+[...ALL_COUNTRIES].sort().map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
     sel.value=cur;
     renderRows();
     renderPager();
@@ -956,7 +961,7 @@ function renderRows(){
     return `<tr data-lead="${x.id}" onclick="openLead(${x.id})">
       <td data-label="Company"><div class="co" title="${esc(x.co)}">${esc(x.co)}</div><div class="sub">${esc(x.source_name)}${badge?' · '+badge:''}</div></td>
       <td data-label="Location"><div>${esc(x.country||'—')}</div><div class="sub" title="${esc(x.region)}">${esc((x.region||'').slice(0,26))}</div></td>
-      <td data-label="Signal"><div style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(x.signal)}">${esc(x.signal)}</div></td>
+      <td data-label="Signal"><div style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(sigLabel(x.signal))}">${esc(sigLabel(x.signal))}</div></td>
       <td data-label="Type"><span class="tag ${cls}">${clLabel(cls)}</span></td>
       <td data-label="Contact">${contactCell}</td>
       <td data-label="Source">${esc(x.source_name)}</td>
@@ -1022,7 +1027,7 @@ async function openLead(id){
     $('sheet').innerHTML = `
       <button class="close" onclick="closeDrawer()">×</button>
       <h2>${esc(x.co)}</h2>
-      <div class="muted">${esc(x.signal)} · ${esc(x.date)}</div>
+      <div class="muted">${esc(sigLabel(x.signal))} · ${esc(x.date)}</div>
       <div style="margin-top:12px"><span class="tag ${x.classification}">${esc(clLabel(x.classification))}</span> <span class="tag">${esc(x.source_name)}</span>${blocked?' <span class="badge-excl other">'+t('Reserved · {n}d',{n:x.otherDaysLeft})+'</span>':''}</div>
       <div class="sec"><h3>${t('Profile')}</h3>
         <div class="kv"><span class="k">${t('Location')}</span><b>${esc(x.country||'—')} ${esc(x.region||'')}</b></div>
