@@ -11,7 +11,7 @@ import {
 import {
   createUser, findUserByEmail, findUserById,
   getAccount, chargeCredits, applyWebhookTopUp,
-  listAgents, createAgent, fireAgent, mineLeads,
+  listAgents, createAgent, fireAgent, mineLeads, previewAgentMatch, updateAgentProfile,
 } from './db_auth.js';
 import {
   normalizeEmail, validEmail, hashPassword, verifyPassword,
@@ -495,6 +495,32 @@ async function handleApi(request, env, url) {
     }
   }
 
+  // Dry run for the hire form: free, no credits, tells the user how many
+  // leads the keywords + countries would actually reach today.
+  if (path === '/api/agents/preview' && method === 'POST') {
+    const user = await userFromRequest(request, env);
+    if (!user) return jsonResponse({ error: 'not authenticated' }, 401);
+    let body = {};
+    try { body = await request.json(); } catch { /* empty */ }
+    const keywords = (body.keywords || []).map(k => String(k || '').trim().slice(0, 40)).filter(Boolean).slice(0, 12);
+    const countries = (body.countries || []).map(c => String(c || '').trim().toUpperCase()).filter(Boolean).slice(0, 12);
+    const r = await previewAgentMatch(env.DB, { keywords, countries });
+    const known = Object.keys(r.poolCountries);
+    const unknownCountries = countries.filter(c => !known.includes(c));
+    const countriesInPool = known
+      .map(code => ({ code, n: r.poolCountries[code] }))
+      .sort((a, b) => b.n - a.n)
+      .slice(0, 40);
+    return jsonResponse({
+      hits: r.hits,
+      pool: r.pool,
+      sample: r.sample,
+      keywords: r.keywords,
+      unknownCountries,
+      countriesInPool,
+    });
+  }
+
   if (path === '/api/agents' && method === 'GET') {
     const user = await userFromRequest(request, env);
     if (!user) return jsonResponse({ error: 'not authenticated' }, 401);
@@ -528,6 +554,21 @@ async function handleApi(request, env, url) {
     const ok = await fireAgent(env.DB, user.id, id);
     if (!ok) return jsonResponse({ error: 'worker not found' }, 404);
     return jsonResponse({ ok: true });
+  }
+
+  const editMatch = path.match(/^\/api\/agents\/(\d+)$/);
+  if (editMatch && method === 'PATCH') {
+    const user = await userFromRequest(request, env);
+    if (!user) return jsonResponse({ error: 'not authenticated' }, 401);
+    const id = parseInt(editMatch[1], 10);
+    let body = {};
+    try { body = await request.json(); } catch { /* empty */ }
+    const ok = await updateAgentProfile(env.DB, user.id, id, {
+      keywords: body.keywords || [],
+      countries: body.countries || [],
+    });
+    if (!ok) return jsonResponse({ error: 'worker not found' }, 404);
+    return jsonResponse({ ok: true, id });
   }
 
   const mineMatch = path.match(/^\/api\/agents\/(\d+)\/mine$/);

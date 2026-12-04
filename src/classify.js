@@ -34,3 +34,21 @@ export function matchProfile(lead, profile) {
   const countryHit = !countries.length || countries.some(c => country.includes(c));
   return kwHit && countryHit;
 }
+
+// A worker profile is a plain substring filter over the shared pool, so a
+// keyword with no matching rows silently mines nothing. This reports per-keyword
+// hit counts so the hire form can warn before credits are spent.
+export function countKeywords(leads, keywords) {
+  const out = [];
+  for (const k of keywords || []) {
+    const kk = String(k || '').toLowerCase().trim();
+    if (!kk) continue;
+    let n = 0;
+    for (const L of leads) {
+      const text = `${L.co || ''} ${L.signal || ''} ${L.snippet || ''}`.toLowerCase();
+      if (text.includes(kk)) n += 1;
+    }
+    out.push({ keyword: k, hits: n });
+  }
+  return out;
+}

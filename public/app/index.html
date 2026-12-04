@@ -400,10 +400,15 @@ select:disabled{opacity:.55;cursor:not-allowed}
         <div class="full"><label data-i18n="Worker name / target description">Worker name / target description</label>
           <input id="hire-name" placeholder="e.g. Beverage importers in Europe" data-i18n-ph="e.g. Beverage importers in Europe"></div>
         <div><label data-i18n="Keywords (comma separated)">Keywords (comma separated)</label>
-          <input id="hire-kw" placeholder="beverage, drink, juice"></div>
-        <div><label data-i18n="Countries (comma separated codes)">Countries (comma separated codes)</label>
-          <input id="hire-ct" placeholder="DEU, FRA, GBR"></div>
-        <div class="full"><button class="btn primary" onclick="hire()" data-i18n="Hire worker · 10 credits">Hire worker · 10 credits</button></div>
+          <input id="hire-kw" placeholder="food, beverage, catering" data-i18n-ph="food, beverage, catering"></div>
+        <div><label data-i18n="Countries (tap the ones with data)">Countries (tap the ones with data)</label>
+          <input id="hire-ct" placeholder="CZE, BGR, POL" data-i18n-ph="CZE, BGR, POL"></div>
+        <div class="full" id="hire-ct-chips" style="display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 2px"></div>
+        <div class="full" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <button class="btn primary" onclick="hire()" data-i18n="Hire worker · 10 credits">Hire worker · 10 credits</button>
+          <button class="btn" onclick="previewHire()" data-i18n="Check reach first · free">Check reach first · free</button>
+        </div>
+        <div class="full" id="hire-check"></div>
       </div>
     </div>
     <div class="list" id="agents"></div>
@@ -626,6 +631,22 @@ const I18N = { zh: {
   "Mine · 10 cr": "挖一轮 · 10 额度",
   "Fire": "解雇",
   "No workers yet. Hire your first one with the form above — set its keywords and target countries to mine the shared lead pool.": "还没有数字员工。用上面的表单雇第一个，设好关键词和目标国家，它就会去共享线索池挖线索。",
+  "Check reach first · free": "先试算能挖到几条 · 免费",
+  "Checking the pool…": "正在池子里试算…",
+  "{n} leads match right now · pool has {total}": "这套条件现在能命中 {n} 条 · 池里共 {total} 条",
+  "Nothing matches. Widen the keywords to category words such as food, beverage, catering.": "一条都没命中。把关键词放宽到品类词，比如 food、beverage、catering。",
+  "Keywords that hit: {l}": "命中的词：{l}",
+  "Keywords with zero rows: {l}": "池里查不到这些词：{l}",
+  "No data in the pool for: {l}": "池里还没有这些国家的数据：{l}",
+  "Sample: {l}": "样本：{l}",
+  "Unlocking a lead costs 1 credit · first 10 are free": "解锁 1 条线索花 1 个额度，前 10 次免费。",
+  "Countries (tap the ones with data)": "目标国家（点下面有数据的）",
+  "food, beverage, catering": "food, beverage, catering（品类词最有效）",
+  "CZE, BGR, POL": "CZE, BGR, POL，也可以点下面的国家",
+  "Edit conditions": "改条件",
+  "Save": "保存",
+  "Editing conditions is free": "改条件不扣额度",
+  "Conditions updated — run one more scan": "条件已更新，再挖一轮就按新条件挑线索",
   "Worker hired · {p} credits left": "员工已上岗 · 剩余 {p} 额度",
   "Worker removed": "员工已解雇",
   "Enter a worker name / target": "请填写员工名称 / 目标",
@@ -1247,6 +1268,14 @@ async function scan(source){
 
 // Render a worker's config as readable chips instead of raw JSON.
 // Empty profiles (e.g. the "bags" worker) produce no line at all.
+// Server-side worker states are short enums; translate the common ones instead
+// of leaking "running" into the Chinese UI.
+const AGENT_STATUS_ZH = { running:'运行中', active:'运行中', paused:'已暂停', idle:'空闲', stopped:'已停止', mining:'挖掘中' };
+function agentStatus(s){
+  const v = String(s || '').toLowerCase();
+  return LANG === 'zh' ? (AGENT_STATUS_ZH[v] || s) : s;
+}
+
 function agentProfileHtml(profile){
   let p = {};
   try{ p = typeof profile==='string' ? JSON.parse(profile||'{}') : (profile||{}); }catch{ p={}; }
@@ -1268,13 +1297,16 @@ async function loadAgents(){
   try{
     const d = await api('/api/agents');
     AGENTS = d.agents||[];
+    loadPoolCountries();
     $('agents').innerHTML = AGENTS.map(a=>`<div class="item">
       <div class="grow"><h3>${esc(a.name)}</h3>
-        <div class="sub">${t('{n} leads mined · status {s}',{n:esc(a.lead_count||0),s:esc(a.status)})}</div>
+        <div class="sub">${t('{n} leads mined · status {s}',{n:esc(a.lead_count||0),s:esc(agentStatus(a.status))})}</div>
         ${agentProfileHtml(a.profile)}
+        <div id="agent-edit-${a.id}"></div>
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
         <button class="btn small" onclick="viewAgentLeads(${a.id},'${esc(a.name).replace(/'/g,"\\'")}')" title="${t('See the leads this worker mined')}">${t('View leads')}</button>
+        <button class="btn small" onclick="editAgent(${a.id})">${t('Edit conditions')}</button>
         <button class="btn primary small" onclick="mine(${a.id})">${t('Mine · 10 cr')}</button>
         ${a.id!==1?`<button class="btn small" onclick="fire(${a.id})">${t('Fire')}</button>`:''}
       </div>
@@ -1288,6 +1320,89 @@ async function mine(id){
     toast(t('{n} new leads assigned · {p} credits left',{n:r.added,p:r.points??'?'}));
     await Promise.all([loadAgents(),loadAccount(),loadLeads()]);
   }catch(e){ toast(e.message); if(e.message.indexOf('Insufficient')>=0) go('credits'); }
+}
+// The pool is what it is: a worker is a substring filter over it, so a keyword
+// nobody wrote in the notices mines nothing. Show the pool's real countries and
+// a dry-run count before charging 10 credits.
+let POOL_COUNTRIES = [];
+function ctChips(){
+  const box = $('hire-ct-chips');
+  if(!box) return;
+  if(!POOL_COUNTRIES.length){ box.innerHTML = ''; return; }
+  const picked = new Set($('hire-ct').value.split(',').map(x=>x.trim().toUpperCase()).filter(Boolean));
+  box.innerHTML = POOL_COUNTRIES.map(c=>{
+    const on = picked.has(c.code);
+    return `<button type="button" class="chip${on?' chip-on':''}" style="cursor:pointer;border:1px solid ${on?'#1f4fd8':'#dfe6f3'};background:${on?'#1f4fd8':'#fff'};color:${on?'#fff':'#41506b'}"
+      onclick="toggleCt('${c.code}')">${esc(countryName(c.code))} ${c.n}</button>`;
+  }).join('');
+}
+function toggleCt(code){
+  const el = $('hire-ct');
+  const cur = el.value.split(',').map(x=>x.trim()).filter(Boolean);
+  const has = cur.some(x=>x.toUpperCase()===code);
+  el.value = has ? cur.filter(x=>x.toUpperCase()!==code).join(', ') : cur.concat(code).join(', ');
+  ctChips();
+}
+async function loadPoolCountries(){
+  if(!USER) return;
+  try{
+    const r = await api('/api/agents/preview',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+    POOL_COUNTRIES = r.countriesInPool || [];
+    ctChips();
+  }catch(e){ /* the form still works with typed codes */ }
+}
+async function previewHire(){
+  if(!requireAuth()) return;
+  const kw = $('hire-kw').value.split(',').map(x=>x.trim()).filter(Boolean);
+  const ct = $('hire-ct').value.split(',').map(x=>x.trim().toUpperCase()).filter(Boolean);
+  const box = $('hire-check');
+  box.innerHTML = `<div class="muted" style="font-size:12.5px">${t('Checking the pool…')}</div>`;
+  try{
+    const r = await api('/api/agents/preview',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({keywords:kw,countries:ct})});
+    if(r.countriesInPool && (!POOL_COUNTRIES.length || ct.length)){ POOL_COUNTRIES = r.countriesInPool; ctChips(); }
+    const dead = (r.keywords||[]).filter(k=>!k.hits).map(k=>k.keyword);
+    const live = (r.keywords||[]).filter(k=>k.hits).map(k=>`${k.keyword} ${k.hits}`).join('、');
+    const head = r.hits
+      ? t('{n} leads match right now · pool has {total}',{n:r.hits,total:r.pool})
+      : t('Nothing matches. Widen the keywords to category words such as food, beverage, catering.');
+    let html = `<div style="font-size:12.5px;line-height:1.6;margin-top:4px"><b>${esc(head)}</b>`;
+    if(live) html += `<div class="muted">${t('Keywords that hit: {l}',{l:live})}</div>`;
+    if(dead.length) html += `<div style="color:#b42318">${t('Keywords with zero rows: {l}',{l:dead.join('、')})}</div>`;
+    if(r.unknownCountries && r.unknownCountries.length)
+      html += `<div style="color:#b42318">${t('No data in the pool for: {l}',{l:r.unknownCountries.join(', ')})}</div>`;
+    if(r.sample && r.sample.length)
+      html += `<div class="muted">${t('Sample: {l}',{l:r.sample.map(x=>x.co).join(' · ')})}</div>`;
+    html += `<div class="muted">${t('Unlocking a lead costs 1 credit · first 10 are free')}</div></div>`;
+    box.innerHTML = html;
+  }catch(e){ box.innerHTML = `<div style="color:#b42318;font-size:12.5px">${esc(errText(e.message))}</div>`; }
+}
+
+function editAgent(id){
+  const a = (AGENTS||[]).find(x=>String(x.id)===String(id));
+  if(!a) return;
+  let p = {};
+  try{ p = typeof a.profile==='string' ? JSON.parse(a.profile||'{}') : (a.profile||{}); }catch{ p={}; }
+  const box = $('agent-edit-'+id);
+  if(box.dataset.open==='1'){ box.innerHTML=''; box.dataset.open='0'; return; }
+  box.dataset.open='1';
+  box.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center">
+    <input id="e-kw-${id}" value="${esc((p.keywords||[]).join(', '))}" placeholder="food, beverage, catering" style="flex:1 1 240px;min-width:0">
+    <input id="e-ct-${id}" value="${esc((p.countries||[]).join(', '))}" placeholder="CZE, BGR, POL" style="flex:0 1 180px;min-width:0">
+    <button class="btn small primary" onclick="saveAgent(${id})">${t('Save')}</button>
+    <span class="muted" style="font-size:12px">${t('Editing conditions is free')}</span>
+  </div>`;
+}
+async function saveAgent(id){
+  const kw = ($('e-kw-'+id).value||'').split(',').map(x=>x.trim()).filter(Boolean);
+  const ct = ($('e-ct-'+id).value||'').split(',').map(x=>x.trim().toUpperCase()).filter(Boolean);
+  try{
+    await api('/api/agents/'+id,{method:'PATCH',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({keywords:kw,countries:ct})});
+    toast(t('Conditions updated — run one more scan'));
+    const box=$('agent-edit-'+id); if(box){ box.innerHTML=''; box.dataset.open='0'; }
+    await loadAgents();
+  }catch(e){ toast(errText(e.message)); }
 }
 async function hire(){
   if(!requireAuth()) return;

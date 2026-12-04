@@ -147,6 +147,19 @@ export async function createAgent(db, uid, name, profile) {
   return r?.meta?.last_row_id ?? null;
 }
 
+// Re-targeting costs nothing: the worker already existed, only its filter moved.
+// Left untouched are the columns that track mining history.
+export async function updateAgentProfile(db, uid, id, profile) {
+  const row = await db.prepare('SELECT id FROM agents WHERE id=? AND user_id=?')
+    .bind(id, uid).first();
+  if (!row) return false;
+  const keywords = (profile?.keywords || []).map(k => String(k || '').trim().slice(0, 40)).filter(Boolean).slice(0, 12);
+  const countries = (profile?.countries || []).map(c => String(c || '').trim().toUpperCase()).filter(Boolean).slice(0, 12);
+  await db.prepare('UPDATE agents SET profile=? WHERE id=? AND user_id=?')
+    .bind(JSON.stringify({ keywords, countries }), id, uid).run();
+  return true;
+}
+
 export async function fireAgent(db, uid, id) {
   // Only delete workers owned by this user.
   const row = await db.prepare('SELECT id FROM agents WHERE id=? AND user_id=?')
@@ -155,6 +168,38 @@ export async function fireAgent(db, uid, id) {
   await db.prepare('DELETE FROM agent_leads WHERE agent_id=?').bind(id).run();
   await db.prepare('DELETE FROM agents WHERE id=? AND user_id=?').bind(id, uid).run();
   return true;
+}
+
+// Dry run: how many leads would this profile mine right now, plus per-keyword
+// diagnostics, without touching credits or agent_leads.
+export async function previewAgentMatch(db, profile) {
+  const { matchProfile, countKeywords } = await import('./classify.js');
+  const rows = await db.prepare(`
+    SELECT id, co, country, region, signal, snippet, source_name, date, classification
+    FROM leads
+    WHERE COALESCE(co,'')<>'' AND class_quality>0
+    ORDER BY class_quality DESC, date DESC, id DESC LIMIT 3000
+  `).all();
+  const all = rows.results || [];
+  const poolCountries = {};
+  for (const L of all) {
+    const c = String(L.country || '').toUpperCase();
+    if (c) poolCountries[c] = (poolCountries[c] || 0) + 1;
+  }
+  let hits = 0;
+  const sample = [];
+  for (const L of all) {
+    if (!matchProfile(L, profile)) continue;
+    hits += 1;
+    if (sample.length < 3) sample.push({ id: L.id, co: L.co, country: L.country, snippet: L.snippet });
+  }
+  return {
+    hits,
+    sample,
+    pool: all.length,
+    poolCountries,
+    keywords: countKeywords(all, (profile && profile.keywords) || []),
+  };
 }
 
 export async function mineLeads(db, uid, agentId, need = 20) {
