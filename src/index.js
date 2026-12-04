@@ -32,6 +32,7 @@ import { grabGreenhouse } from './sources/greenhouse.js';
 import { grabRemoteOk } from './sources/remoteok.js';
 import { grabAshby } from './sources/ashby.js';
 import { grabOsm, grabDirectory } from './sources/overpass.js';
+import { grabCompaniesHouse } from './sources/companieshouse.js';
 
 async function runSource(env, source, limit, keyword = '') {
   let result;
@@ -42,6 +43,7 @@ async function runSource(env, source, limit, keyword = '') {
     case 'ashby': result = await grabAshby({ limit }); break;
     case 'osm': result = await grabOsm(env.DB, { limit }); break;
     case 'registry': result = await grabDirectory(env.DB, { limit }); break;
+    case 'ch': result = await grabCompaniesHouse(env.DB, env, { limit }); break;
     default: throw new Error('unknown source: ' + source);
   }
   const saved = await saveLeads(env.DB, result.leads || []);

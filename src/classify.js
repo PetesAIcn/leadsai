@@ -3,7 +3,7 @@
 // hiring=2 (expansion signal), neutral=1, seller=0.
 
 const BUYER_SRC = /TED|Public procurement|Procurement notice/i;
-const PROSPECT_SRC = /OpenStreetMap|Business registry|Company directory/i;
+const PROSPECT_SRC = /OpenStreetMap|Business registry|Company directory|Companies House/i;
 const HIRING_SRC = /Career page|Job board|Hiring/i;
 
 export function classify(sourceName = '', signal = '', snippet = '') {
