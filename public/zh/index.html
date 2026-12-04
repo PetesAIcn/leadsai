@@ -263,7 +263,11 @@ footer{background:#0b1424;color:#93a3bb;padding:44px 0 26px;font-size:13.5px}
   .pain-grid,.cards,.steps,.plans,.risk{grid-template-columns:1fr 1fr}
   .anat{grid-template-columns:1fr;gap:24px}
   .foot{grid-template-columns:1fr 1fr}
-  nav.nav a{display:none}
+  .nav{gap:14px}
+  nav.nav a{font-size:12.5px}
+}
+@media(max-width:760px){
+  nav.nav a[href="#how"],nav.nav a[href="#features"]{display:none}
 }
 @media(max-width:640px){
   .wrap{padding:0 16px}
@@ -283,7 +287,14 @@ footer{background:#0b1424;color:#93a3bb;padding:44px 0 26px;font-size:13.5px}
   .pain-grid,.cards,.steps,.plans,.risk{grid-template-columns:1fr}
   .plan.hot{transform:none}
   section.block{padding:52px 0}
-  .cmp th,.cmp td{min-width:170px}
+  nav.nav{display:none}
+  /* 对比表：手机上保留横向滑动，但固定首列指标名，滑动时也看得见自己在比什么 */
+  .cmp-wrap{overflow-x:auto;padding-bottom:2px}
+  .cmp{min-width:600px;overflow:visible}
+  .cmp th,.cmp td{min-width:150px;padding:12px 13px;font-size:12.5px;line-height:1.5}
+  .cmp td:first-child,.cmp th:first-child{position:sticky;left:0;z-index:3;background:#fff;box-shadow:6px 0 9px -7px rgba(15,23,42,.22);min-width:112px;width:112px;max-width:112px}
+  .cmp thead th:first-child{background:#fbfcff}
+  .price-note{font-size:12px;line-height:1.6}
   .final{padding:54px 0}
   .foot{grid-template-columns:1fr}
 }
