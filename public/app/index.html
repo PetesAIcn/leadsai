@@ -988,7 +988,8 @@ async function loadLeads(){
     // 国家下拉累积所有已见国家，不随分页重建为空
     LEADS.forEach(x=>{ if(x.country) ALL_COUNTRIES.add(x.country); });
     const sel=$('country'), cur=sel.value;
-    sel.innerHTML='<option value="">'+t('All countries')+'</option>'+[...ALL_COUNTRIES].sort().map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
+    const ccSort=(a,b)=>countryName(a).localeCompare(countryName(b), LANG==='zh'?'zh-CN':'en');
+    sel.innerHTML='<option value="">'+t('All countries')+'</option>'+[...ALL_COUNTRIES].sort(ccSort).map(c=>`<option value="${esc(c)}">${esc(countryName(c))}</option>`).join('');
     sel.value=cur;
     renderRows();
     renderPager();
