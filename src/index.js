@@ -4,7 +4,7 @@
 // POST /api/agents/:id/mine
 // Cron: one dedicated source per trigger (see wrangler.toml).
 
-import { jsonResponse, sourceForCron, SOURCES, today } from './utils.js';
+import { jsonResponse, sourceForCron, CRON_GROUPS, SOURCES, today } from './utils.js';
 import {
   saveLeads, listLeads, getLead, stats, setSetting, getSetting,
 } from './db.js';
@@ -29,6 +29,7 @@ import { grabTed } from './sources/ted.js';
 import { grabGreenhouse } from './sources/greenhouse.js';
 import { grabRemoteOk } from './sources/remoteok.js';
 import { grabAshby } from './sources/ashby.js';
+import { grabOsm, grabDirectory } from './sources/overpass.js';
 
 async function runSource(env, source, limit, keyword = '') {
   let result;
@@ -37,6 +38,8 @@ async function runSource(env, source, limit, keyword = '') {
     case 'greenhouse': result = await grabGreenhouse({ limit }); break;
     case 'remoteok': result = await grabRemoteOk({ limit }); break;
     case 'ashby': result = await grabAshby({ limit }); break;
+    case 'osm': result = await grabOsm(env.DB, { limit }); break;
+    case 'registry': result = await grabDirectory(env.DB, { limit }); break;
     default: throw new Error('unknown source: ' + source);
   }
   const saved = await saveLeads(env.DB, result.leads || []);
@@ -695,15 +698,16 @@ export default {
   },
 
   async scheduled(controller, env, ctx) {
-    const source = sourceForCron(controller.cron);
-    if (!source) return;
-    // Per-source ceilings: TED rotates 6 keywords (100 each), Ashby pulls up
-    // to 30 commercial roles × 14 boards. Others keep the modest default.
-    const cronLimit = source === 'ted' ? 100 : source === 'ashby' ? 250 : 40;
-    ctx.waitUntil(
-      runSource(env, source, cronLimit)
-        .then(r => console.log('[cron]', source, JSON.stringify(r)))
-        .catch(e => console.error('[cron]', source, String(e?.message || e)))
-    );
+    const group = sourceForCron(controller.cron);
+    if (!group) return;
+    // A trigger can carry more than one source: the group is expanded here and
+    // its members run in parallel, so the wall clock stays at the slowest member
+    // rather than their sum.
+    const plan = CRON_GROUPS[group] || [];
+    ctx.waitUntil(Promise.all(plan.map(p =>
+      runSource(env, p.source, p.limit)
+        .then(r => console.log('[cron]', group, p.source, JSON.stringify(r)))
+        .catch(e => console.error('[cron]', group, p.source, String(e?.message || e)))
+    )));
   },
 };

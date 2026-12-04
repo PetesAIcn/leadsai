@@ -27,9 +27,9 @@ database_id = "fbfbd894-5541-45cf-a699-e8a02cdcb5f9"
 [triggers]
 crons = [
   "0 0,6,12,18 * * *", # TED EU public procurement (4× daily)
-  "15 2 * * *",  # Greenhouse career pages
-  "30 2 * * *",  # RemoteOK job board
+  "30 2 * * *",  # jobs group: Greenhouse + RemoteOK, in parallel
   "45 2 * * *",  # Ashby public career pages
+  "0 3 * * *",   # directory group: OpenStreetMap local businesses + importers
 ]
 
 [vars]

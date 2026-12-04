@@ -111,17 +111,28 @@ export async function fetchJson(url, options = {}, timeoutMs = 25000) {
   }
 }
 
-export const SOURCES = ['ted', 'greenhouse', 'remoteok', 'ashby'];
+export const SOURCES = ['ted', 'greenhouse', 'remoteok', 'ashby', 'osm', 'registry'];
 
+// One trigger per GROUP, not per source: Cloudflare's free plan caps cron
+// triggers, and the two Overpass-backed directory run and the two light job
+// boards each fit comfortably inside one invocation when fetched in parallel.
+// Returned value is a group key that index.js expands into [{source, limit}].
 export function sourceForCron(cron) {
   const map = {
     '0 0,6,12,18 * * *': 'ted',
-    '15 2 * * *': 'greenhouse',
-    '30 2 * * *': 'remoteok',
+    '30 2 * * *': 'jobs',        // greenhouse + remoteok
     '45 2 * * *': 'ashby',
+    '0 3 * * *': 'directory',    // osm + registry
   };
   return map[cron] || '';
 }
+
+export const CRON_GROUPS = {
+  ted: [{ source: 'ted', limit: 100 }],
+  jobs: [{ source: 'greenhouse', limit: 40 }, { source: 'remoteok', limit: 40 }],
+  ashby: [{ source: 'ashby', limit: 250 }],
+  directory: [{ source: 'osm', limit: 30 }, { source: 'registry', limit: 40 }],
+};
 
 // ---------------------------------------------------------------------------
 // Contact hygiene: only institutional role mailboxes are stored, never the
