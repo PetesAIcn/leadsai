@@ -61,14 +61,19 @@
 
   if (!CONFIG.enabled) return;
 
-  // Same precedence as the dashboard: ?lang= -> saved choice -> /zh/ referrer.
+  // Same precedence as the dashboard: ?lang= -> referrer site -> saved choice.
   function isZh() {
     try {
       var q = new URLSearchParams(location.search).get('lang');
       if (q === 'zh') return true;
       if (q === 'en') return false;
+      // The site the visitor arrived from beats a stale saved choice, or an
+      // English landing-page click would keep loading a Chinese dashboard.
+      var ref = String(document.referrer || '');
+      if (/(^|\/\/)(www\.)?(leadsai\.cc|xdcodes\.leadsai\.cc)/i.test(ref)) {
+        return /\/zh(\/|\?|#|$)/i.test(ref);
+      }
       if (localStorage.getItem('ls_lang') === 'zh') return true;
-      if (/leadsai\.cc\/zh/i.test(document.referrer || '')) return true;
     } catch (e) { /* private mode */ }
     return false;
   }

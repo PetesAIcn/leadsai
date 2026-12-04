@@ -463,7 +463,7 @@ select:disabled{opacity:.55;cursor:not-allowed}
   </section>
 </main>
 <div id="sponsor-app" data-sponsor-slot="app" style="display:none"></div>
-<script src="/sponsor.js?v=5" defer></script>
+<script src="/sponsor.js?v=6" defer></script>
 
 
 <div class="drawer" id="drawer" onclick="if(event.target===this)closeDrawer()">
@@ -719,13 +719,25 @@ const I18N = { zh: {
   "worker not found": "找不到这个数字员工"
 } };
 
+// Precedence: explicit ?lang= > the landing page you came from > your saved
+// choice > browser locale. The referrer has to outrank localStorage, otherwise
+// someone who once opened the Chinese site stays Chinese forever even when they
+// click "Start free" on the English landing page.
+function siteLangOf(ref){
+  const r = String(ref || '');
+  if(!/(^|\/\/)(www\.)?(leadsai\.cc|xdcodes\.leadsai\.cc)/i.test(r)) return '';
+  if(/\/zh(\/|\?|#|$)/i.test(r)) return 'zh';
+  return 'en';
+}
 let LANG = (function(){
   try{
     const q = new URLSearchParams(location.search).get('lang');
     if(q === 'zh' || q === 'en'){ localStorage.setItem('ls_lang', q); return q; }
+    const fromSite = siteLangOf(document.referrer);
+    if(fromSite){ localStorage.setItem('ls_lang', fromSite); return fromSite; }
     const saved = localStorage.getItem('ls_lang');
     if(saved === 'zh' || saved === 'en') return saved;
-    if(/leadsai\.cc\/zh/i.test(document.referrer || '')) return 'zh';
+    if(/^zh/i.test(navigator.language || '')) return 'zh';
   }catch(e){}
   return 'en';
 })();
@@ -793,8 +805,12 @@ function clLabel(v){
   return LANG === 'zh' ? (CLS_ZH[k] || k) : k;
 }
 function toggleLang(){
-  try{ localStorage.setItem('ls_lang', LANG === 'zh' ? 'en' : 'zh'); }catch(e){}
-  location.reload();
+  const next = LANG === 'zh' ? 'en' : 'zh';
+  try{ localStorage.setItem('ls_lang', next); }catch(e){}
+  // Drop ?lang= so the explicit param does not override the user's toggle.
+  const u = new URL(location.href);
+  u.searchParams.set('lang', next);
+  location.href = u.toString();
 }
 let LEADS = [], AGENTS = [];
 let ACCOUNT = { points: 0, hasRecharged: false, paused: false, dailyCost: 0, logs: [] };
