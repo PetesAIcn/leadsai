@@ -1461,7 +1461,7 @@ async function loadSources(){
     const labels={ted:t('EU TED · public procurement'),greenhouse:t('Greenhouse · career pages'),remoteok:t('RemoteOK · job board'),ashby:t('Ashby · career pages')};
     $('sources').innerHTML = d.sources.map(s=>`<div class="item">
       <div class="grow"><h3>${esc(s.source)} <span class="muted" style="font-size:12px;font-weight:500">${esc(labels[s.source]||'')}</span></h3>
-        <div class="sub">${s.last?t('Last run {t} · {f} fetched · {a} new',{t:esc(s.last.at),f:s.last.fetched,a:s.last.added})+(s.last.note?' · '+esc(s.last.note):''):t('Not run yet')}</div>
+        <div class="sub">${s.last?t('Last run {t} · {f} fetched · {a} new',{t:esc(String(s.last.at||'').slice(0,16).replace('T',' ')),f:s.last.fetched,a:s.last.added})+(s.last.note?' · '+esc(s.last.note):''):t('Not run yet')}</div>
       </div>
       <button class="btn small" onclick="scan('${s.source}');loadSources()">${t('Run now')}</button>
     </div>`).join('');
