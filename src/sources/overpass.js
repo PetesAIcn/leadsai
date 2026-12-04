@@ -277,7 +277,12 @@ export async function grabFrRegistry(db, { limit = 20 } = {}) {
   for (let attempt = 0; attempt < 2 && !data; attempt++) {
     try {
       data = await fetchJson(url, { headers: { 'user-agent': 'LeadsAI/1.0 (ai@leadsai.cc)' } }, 20000);
-    } catch (e) { err = String(e?.message || e).slice(0, 80); }
+    } catch (e) {
+      err = String(e?.message || e).slice(0, 80);
+      // 429 is the register's politeness limit, not a transient fault:
+      // retrying immediately only extends the block.
+      if (/429/.test(err)) break;
+    }
   }
   if (!data) return { leads: [], raw: 0, note: `${naf.code} p${page} unavailable: ${err}` };
 
