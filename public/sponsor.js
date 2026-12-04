@@ -44,15 +44,15 @@
         {
           label: 'House',
           brand: 'LeadsAI',
-          title: 'Send your first 5 credits to a colleague',
-          desc: 'Team seats share one credit pool. Invite from Settings — no extra cost until the pool runs low.',
-          url: '/app/#settings',
-          cta: 'Invite a teammate',
+          title: 'Know the cost before you pull in the team',
+          desc: 'One credit unlocks one lead\'s contacts, permanently. All three plans and every spend entry sit on the Credits page.',
+          url: '/app/#credits',
+          cta: 'See credits and pricing',
           zh: {
             label: '自有推荐',
-            title: '把前 5 个额度送给同事',
-            desc: '团队席位共用一个额度池，在设置里邀请即可，额度池充足前不额外收费。',
-            cta: '邀请同事'
+            title: '先算清成本，再拉同事一起干',
+            desc: '1 个额度解锁 1 条线索的联系方式，解锁后永久可查。三档套餐和每一笔消耗都在额度页列清楚。',
+            cta: '看额度与价格'
           }
         }
       ]
