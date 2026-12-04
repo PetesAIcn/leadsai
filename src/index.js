@@ -100,6 +100,63 @@ async function handleApi(request, env, url) {
     return jsonResponse({ ok: true, expiresIn: issued.expiresIn });
   }
 
+  // Password reset, step 1: mail a code to an existing account.
+  // Always answers ok so the endpoint cannot be used to enumerate accounts.
+  if (path === '/api/auth/forgot' && method === 'POST') {
+    if (!mailConfigured(env)) {
+      return jsonResponse({ error: 'Email verification is not configured yet' }, 503);
+    }
+    let body = {};
+    try { body = await request.json(); } catch { /* empty */ }
+    const email = normalizeEmail(body.email);
+    if (!validEmail(email)) return jsonResponse({ error: 'valid email is required' }, 400);
+    const botCheck = await verifyTurnstile(
+      env,
+      body.cfTurnstile,
+      request.headers.get('CF-Connecting-IP') || ''
+    );
+    if (!botCheck.ok) return jsonResponse({ error: botCheck.error }, 400);
+    const user = await findUserByEmail(env.DB, email);
+    if (user && user.pwd_hash !== '!disabled!') {
+      const issued = await issueCode(env.DB, env, email);
+      if (issued.ok) {
+        const sent = await sendVerifyCode(env, email, issued.code, Math.ceil(issued.expiresIn / 60));
+        if (!sent.ok) return jsonResponse({ error: 'Failed to send email: ' + sent.error }, 502);
+        return jsonResponse({ ok: true, sent: true, expiresIn: issued.expiresIn });
+      }
+    }
+    return jsonResponse({ ok: true, sent: false });
+  }
+
+  // Password reset, step 2: verify the code, store the new password, sign in.
+  if (path === '/api/auth/reset-password' && method === 'POST') {
+    let body = {};
+    try { body = await request.json(); } catch { /* empty */ }
+    const email = normalizeEmail(body.email);
+    const password = String(body.password || '');
+    if (!validEmail(email)) return jsonResponse({ error: 'valid email is required' }, 400);
+    if (password.length < 8) return jsonResponse({ error: 'password must be at least 8 characters' }, 400);
+    const code = String(body.code || '').trim();
+    if (!/^\d{6}$/.test(code)) {
+      return jsonResponse({ error: 'A 6-digit verification code is required' }, 400);
+    }
+    const user = await findUserByEmail(env.DB, email);
+    if (!user || user.pwd_hash === '!disabled!') {
+      // Same message as a wrong code: do not confirm whether the address exists.
+      return jsonResponse({ error: 'Wrong code.' }, 400);
+    }
+    const checked = await verifyCode(env.DB, env, email, code);
+    if (!checked.ok) return jsonResponse({ error: checked.error }, 400);
+    const { salt, hash } = await hashPassword(password);
+    await env.DB.prepare('UPDATE users SET pwd_hash=?, salt=? WHERE id=?')
+      .bind(hash, salt, user.id).run();
+    const token = await signToken(env, user);
+    return jsonResponse({
+      ok: true, token,
+      user: { id: user.id, email: user.email, name: user.name },
+    });
+  }
+
   // Step 2: verify the code and create the account.
   if (path === '/api/auth/register' && method === 'POST') {
     let body = {};

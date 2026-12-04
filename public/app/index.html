@@ -304,6 +304,9 @@ select:disabled{opacity:.55;cursor:not-allowed}
       </div>
       <label for="authPwd" data-i18n="Password">Password</label>
       <input id="authPwd" type="password" autocomplete="current-password" placeholder="At least 8 characters" data-i18n-ph="At least 8 characters">
+      <div id="forgotRow" style="display:none;text-align:right;margin:-4px 0 12px">
+        <a class="link" style="font-size:12.5px" onclick="openAuth('reset')" data-i18n="Forgot password?">Forgot password?</a>
+      </div>
       <div id="codeField" style="display:none">
         <label for="authCode" data-i18n="Email verification code">Email verification code</label>
         <div class="code-row">
@@ -665,6 +668,15 @@ const I18N = { zh: {
   "Last run {t} · {f} fetched · {a} new": "上次运行 {t} · 抓取 {f} 条 · 新增 {a} 条",
   "Not run yet": "尚未运行",
   "Run now": "立即运行",
+  "Forgot password?": "忘记密码？",
+  "Reset your password": "重置密码",
+  "Enter the email you registered with, then the 6-digit code and a new password.": "填你注册时用的邮箱，收 6 位验证码，再设一个新密码。",
+  "Set new password": "设置新密码",
+  "Remembered it?": "想起来了？",
+  "If that email is registered, the code is on its way. Check spam if it does not arrive.": "如果这个邮箱注册过，验证码已经发出；没收到可以看一眼垃圾箱。",
+  "Password updated. You are signed in.": "密码已更新，已为你登录。",
+  "Contacts locked": "联系方式未解锁",
+  "Unlock this lead": "解锁这条线索",
   "All · {n}": "全部 · {n}",
   "Showing leads mined by {n}": "正在查看 {n} 挖到的线索",
   "Clear filter ×": "取消筛选 ×"
@@ -831,23 +843,27 @@ function turnstileToken(){
 
 function openAuth(mode){
   AUTH_MODE=mode;
+  const isReg = mode==='register', isReset = mode==='reset';
   $('authErr').textContent='';
-  $('authTitle').textContent = t(mode==='register'?'Create your account':'Sign in to LeadsAI');
-  $('authSub').textContent = t(mode==='register'?'Start with 100 free credits. No credit card, no subscription.':'Manage your workers, credits and saved leads.');
-  $('authSubmit').textContent = t(mode==='register'?'Create account':'Sign in');
-  $('nameField').style.display = mode==='register'?'block':'none';
-  $('codeField').style.display = mode==='register'?'block':'none';
-  $('turnstileField').style.display = mode==='register'?'block':'none';
+  $('authTitle').textContent = t(isReset?'Reset your password': isReg?'Create your account':'Sign in to LeadsAI');
+  $('authSub').textContent = t(isReset?'Enter the email you registered with, then the 6-digit code and a new password.': isReg?'Start with 100 free credits. No credit card, no subscription.':'Manage your workers, credits and saved leads.');
+  $('authSubmit').textContent = t(isReset?'Set new password': isReg?'Create account':'Sign in');
+  $('nameField').style.display = isReg?'block':'none';
+  $('codeField').style.display = (isReg||isReset)?'block':'none';
+  $('turnstileField').style.display = (isReg||isReset)?'block':'none';
+  $('forgotRow').style.display = mode==='login'?'block':'none';
   $('codeHint').textContent='';
   $('authCode').value='';
   $('sendCodeBtn').disabled=false; $('sendCodeBtn').textContent=t('Send code');
-  $('authPwd').autocomplete = mode==='register'?'new-password':'current-password';
-  $('authSwitch').innerHTML = mode==='register'
-    ? `${t('Already have an account?')} <a onclick="openAuth('login')">${t('Sign in')}</a>`
-    : `${t('New here?')} <a onclick="openAuth('register')">${t('Create an account')}</a>`;
+  $('authPwd').autocomplete = (isReg||isReset)?'new-password':'current-password';
+  $('authSwitch').innerHTML = isReset
+    ? `${t('Remembered it?')} <a onclick="openAuth('login')">${t('Sign in')}</a>`
+    : isReg
+      ? `${t('Already have an account?')} <a onclick="openAuth('login')">${t('Sign in')}</a>`
+      : `${t('New here?')} <a onclick="openAuth('register')">${t('Create an account')}</a>`;
   $('authMask').classList.add('on');
   lockBodyScroll(true);
-  if(mode==='register'){ resetTurnstile(); waitTurnstile(); }
+  if(isReg||isReset){ resetTurnstile(); waitTurnstile(); }
   setTimeout(()=>$('authEmail').focus(),50);
 }
 function closeAuth(){ $('authMask').classList.remove('on'); lockBodyScroll(false); }
@@ -855,7 +871,8 @@ function closeAuth(){ $('authMask').classList.remove('on'); lockBodyScroll(false
 // registration forms by accident. Only the explicit × button closes the dialog.
 $('authMask').addEventListener('click',e=>{ e.stopPropagation(); });
 
-// Send a 6-digit verification code to the entered email (registration only).
+// Send a 6-digit verification code. Registration uses /send-code, password
+// reset uses /forgot — the latter answers ok even for unknown addresses.
 async function sendCode(){
   const err=$('authErr'); err.textContent='';
   const email=$('authEmail').value.trim();
@@ -864,8 +881,13 @@ async function sendCode(){
   if(!cfTurnstile){ err.textContent=t('Security check is still loading. Please try again in a moment.'); return; }
   const btn=$('sendCodeBtn'); btn.disabled=true; btn.textContent=t('Sending…');
   try{
-    const d=await api('/api/auth/send-code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,cfTurnstile})});
-    $('codeHint').textContent=t('Code sent to {email} · expires in {m} min',{email:email,m:Math.round((d.expiresIn||600)/60)});
+    const url = AUTH_MODE==='reset' ? '/api/auth/forgot' : '/api/auth/send-code';
+    const d=await api(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,cfTurnstile})});
+    if(AUTH_MODE==='reset'){
+      $('codeHint').textContent=t('If that email is registered, the code is on its way. Check spam if it does not arrive.');
+    }else{
+      $('codeHint').textContent=t('Code sent to {email} · expires in {m} min',{email:email,m:Math.round((d.expiresIn||600)/60)});
+    }
     toast(t('Verification code sent'));
     resetTurnstile();
     $('authCode').focus();
@@ -887,6 +909,7 @@ async function submitAuth(ev){
   if(!email){ err.textContent=t('Email is required'); return; }
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ err.textContent=t('Enter a valid email address'); return; }
   if(!password){ err.textContent=t('Password is required'); return; }
+  const isReset = AUTH_MODE==='reset';
   const body = {email,password};
   if(AUTH_MODE==='register'){
     if(password.length<8){ err.textContent=t('Password must be at least 8 characters'); return; }
@@ -896,18 +919,24 @@ async function submitAuth(ev){
     body.cfTurnstile=turnstileToken();
     if(!body.cfTurnstile){ err.textContent=t('Security check is still loading. Please try again in a moment.'); return; }
   }
+  if(isReset){
+    if(password.length<8){ err.textContent=t('Password must be at least 8 characters'); return; }
+    body.code=$('authCode').value.trim();
+    if(!/^\d{6}$/.test(body.code)){ err.textContent=t('Enter the 6-digit code sent to your email'); return; }
+  }
+  const endpoint = isReset?'reset-password':(AUTH_MODE==='register'?'register':'login');
   const btn=$('authSubmit'); btn.disabled=true; btn.textContent=t('Please wait…');
   try{
-    const d = await api('/api/auth/'+(AUTH_MODE==='register'?'register':'login'),{
+    const d = await api('/api/auth/'+endpoint,{
       method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)
     });
     setToken(d.token); USER=d.user||{email};
     closeAuth(); renderAuth();
     await loadAccount();
-    toast(t(AUTH_MODE==='register'?'Welcome! 100 credits added.':'Signed in.'));
+    toast(t(isReset?'Password updated. You are signed in.':AUTH_MODE==='register'?'Welcome! 100 credits added.':'Signed in.'));
     await Promise.all([loadAgents(),loadLeads()]);
-  }catch(e){ err.textContent=errText(e.message); if(AUTH_MODE==='register') resetTurnstile(); }
-  finally{ btn.disabled=false; btn.textContent=t(AUTH_MODE==='register'?'Create account':'Sign in'); }
+  }catch(e){ err.textContent=errText(e.message); if(AUTH_MODE==='register'||isReset) resetTurnstile(); }
+  finally{ btn.disabled=false; btn.textContent=t(isReset?'Set new password':AUTH_MODE==='register'?'Create account':'Sign in'); }
 }
 async function logout(){
   try{ await api('/api/auth/logout',{method:'POST'}); }catch(e){}
@@ -1140,7 +1169,11 @@ async function openLead(id){
       contacts = `<div class="locked" style="padding:14px 0">🔒 ${t('Reserved by another worker\'s owner · unlocks in {n} day(s).',{n:x.otherDaysLeft})}</div>`;
     } else {
       const mineNote = x.exclusiveMine ? `<div class="badge-excl mine" style="display:inline-block;margin-bottom:8px">${t('Mined by your worker · yours alone for {n} more day(s)',{n:x.exclusiveDaysLeft})}</div><br>` : '';
-      contacts = `${mineNote}<div class="locked" style="padding:14px 0">🔒 ${t('Contacts locked. Unlock now · first {n} free',{n:FREE_PEEK_DISPLAY})}</div>`;
+      contacts = `${mineNote}<div class="locked" style="padding:14px 0">🔒 ${t('Contacts locked')}
+        <div style="margin-top:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <button class="btn primary" onclick="unlockContact(${id})">${t('Unlock this lead')}</button>
+          <span class="muted" style="font-size:12px">${t('First {n} unlocks are free',{n:FREE_PEEK_DISPLAY})}</span>
+        </div></div>`;
     }
     $('sheet').innerHTML = `
       <button class="close" onclick="closeDrawer()">×</button>
