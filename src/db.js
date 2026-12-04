@@ -104,7 +104,30 @@ export async function saveLeads(db, leads) {
       L.cred || 'high', L.lat ?? null, L.lon ?? null
     ).run();
     const changes = res?.meta?.changes ?? 0;
-    if (!changes) continue;
+    // The lead already exists: still fill in contacts it was saved without, so
+    // re-running a source repairs rows stored before a contact format change.
+    if (!changes) {
+      const list = (L.contacts || []).filter(ct => String(ct.value || '').trim());
+      if (!list.length) continue;
+      const row = await db.prepare(
+        'SELECT id FROM leads WHERE intent_url=? LIMIT 1'
+      ).bind(url).first();
+      const lid0 = row?.id;
+      if (lid0 == null) continue;
+      const cnt = await db.prepare(
+        'SELECT COUNT(*) c FROM contacts WHERE lead_id=?'
+      ).bind(lid0).first();
+      if ((cnt?.c || 0) > 0) continue;
+      for (const ct of list) {
+        await db.prepare(`
+          INSERT INTO contacts (lead_id, type, value, src, lv, status, method)
+          VALUES (?,?,?,?,?,?,?)
+        `).bind(lid0, String(ct.type || '').trim(), String(ct.value || '').trim(),
+          ct.src || '', ct.lv || 'high', ct.status || 'verified', ct.method || '').run();
+        contactCount += 1;
+      }
+      continue;
+    }
     added += 1;
     const lid = res?.meta?.last_row_id;
     if (lid == null) continue;

@@ -33,7 +33,7 @@ import { grabAshby } from './sources/ashby.js';
 import { grabOsm, grabDirectory } from './sources/overpass.js';
 import { grabCompaniesHouse } from './sources/companieshouse.js';
 
-async function runSource(env, source, limit, keyword = '') {
+async function runSource(env, source, limit, keyword = '', opts = {}) {
   let result;
   switch (source) {
     case 'ted': result = await grabTed({ limit, keyword: keyword || '' }); break;
@@ -42,7 +42,7 @@ async function runSource(env, source, limit, keyword = '') {
     case 'ashby': result = await grabAshby({ limit }); break;
     case 'osm': result = await grabOsm(env.DB, { limit }); break;
     case 'registry': result = await grabDirectory(env.DB, { limit }); break;
-    case 'ch': result = await grabCompaniesHouse(env.DB, env, { limit }); break;
+    case 'ch': result = await grabCompaniesHouse(env.DB, env, { limit, page: opts.page }); break;
     default: throw new Error('unknown source: ' + source);
   }
   const saved = await saveLeads(env.DB, result.leads || []);
@@ -644,7 +644,10 @@ async function handleApi(request, env, url) {
     }
     const limit = Math.min(parseInt(url.searchParams.get('limit') || '100', 10) || 100, 300);
     const keyword = url.searchParams.get('keyword') || '';
-    const record = await runSource(env, source, limit, keyword);
+    // Explicit page for register sources: lets an operator re-walk a page after
+    // a parser fix instead of waiting for the cursor to come round again.
+    const page = parseInt(url.searchParams.get('page') || '0', 10) || 0;
+    const record = await runSource(env, source, limit, keyword, { page });
     return jsonResponse(record);
   }
 

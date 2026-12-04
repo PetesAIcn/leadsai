@@ -116,12 +116,14 @@ function parseResults(html, sector) {
   return out;
 }
 
-async function grabWeb(db, { limit = 40 } = {}) {
+async function grabWeb(db, { limit = 40, page: forcedPage = 0 } = {}) {
   let idx = parseInt(await getSetting(db, 'ch_web_idx') || '0', 10) || 0;
+  // Forced page (1-based) re-reads a known page without moving the cursor.
+  const forced = Number.isFinite(forcedPage) && forcedPage > 0 ? forcedPage : 0;
   const slots = CH_SECTORS.length * WEB_PAGES;
   const start = idx % slots;
-  const sector = CH_SECTORS[Math.floor(start / WEB_PAGES)];
-  let page = start % WEB_PAGES;
+  const sector = forced ? CH_SECTORS[Math.floor(start / WEB_PAGES)] : CH_SECTORS[Math.floor(start / WEB_PAGES)];
+  let page = forced ? forced - 1 : start % WEB_PAGES;
   const startPage = page + 1;
   const leads = [];
   const seen = new Set();
@@ -147,25 +149,27 @@ async function grabWeb(db, { limit = 40 } = {}) {
     page = (page + 1) % WEB_PAGES;
     if (!rows.length) break;
   }
-  await setSetting(db, 'ch_web_idx', String((Math.floor(start / WEB_PAGES) * WEB_PAGES + page) % slots));
+  if (!forced) {
+    await setSetting(db, 'ch_web_idx', String((Math.floor(start / WEB_PAGES) * WEB_PAGES + page) % slots));
+  }
   return { leads, raw, note: `web SIC ${sector.code} p${startPage}` };
 }
 
-export async function grabCompaniesHouse(db, env, { limit = 50 } = {}) {
+export async function grabCompaniesHouse(db, env, { limit = 50, page = 0 } = {}) {
   const apiKey = env && env.CH_API_KEY;
   // The register is public either way; the API is only the structured path.
-  if (!apiKey) return grabWeb(db, { limit: Math.min(limit, 40) });
+  if (!apiKey) return grabWeb(db, { limit: Math.min(limit, 40), page });
 
   let idx = parseInt(await getSetting(db, 'ch_idx') || '0', 10) || 0;
   const slots = CH_SECTORS.length * PAGES_PER_SECTOR;
   const start = idx % slots;
   const sector = CH_SECTORS[Math.floor(start / PAGES_PER_SECTOR)];
-  const page = start % PAGES_PER_SECTOR;
+  const pageNo = start % PAGES_PER_SECTOR;
 
   const leads = [];
   const seen = new Set();
   let raw = 0;
-  let nextPage = page;
+  let nextPage = pageNo;
 
   // One page is 50 companies; walk forward until the limit is met so a run is
   // never limited to a single page of a sector.
@@ -184,6 +188,6 @@ export async function grabCompaniesHouse(db, env, { limit = 50 } = {}) {
   }
 
   await setSetting(db, 'ch_idx', String((Math.floor(start / PAGES_PER_SECTOR) * PAGES_PER_SECTOR + nextPage) % slots));
-  const note = `SIC ${sector.code} page ${page}`;
+  const note = `SIC ${sector.code} page ${pageNo}`;
   return { leads, raw, note };
 }
