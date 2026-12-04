@@ -161,6 +161,8 @@ section.alt{background:#fff;border-top:1px solid var(--line);border-bottom:1px s
 .pain .cost{margin-top:12px;font-size:12.5px;font-weight:800;color:#b42318}
 
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:36px}
+#fields .cards .card{display:flex;flex-direction:column}
+#fields .cards .card .lnk{margin-top:auto;padding-top:14px}
 .card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:26px;box-shadow:var(--shadow-sm);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;display:flex;flex-direction:column}
 .card:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:#d3ddec}
 .card .ic{width:44px;height:44px;border-radius:12px;background:var(--soft);color:var(--brand);display:grid;place-items:center;font-size:21px;margin-bottom:15px}
@@ -255,6 +257,7 @@ footer{background:#0b1424;color:#93a3bb;padding:44px 0 26px;font-size:13.5px}
 @media(max-width:1180px){.nav{gap:16px}.nav a{font-size:13.5px}}
 @media(max-width:1080px){.nav a[href="#faq"],.nav a[href="/leads/"]{display:none}}
 @media(max-width:980px){
+  #fields .cards .card:last-child{grid-column:1/-1}
   .hero-grid{grid-template-columns:1fr;gap:36px}
   .mock{max-width:560px}
   .pain-grid,.cards,.steps,.plans,.risk{grid-template-columns:1fr 1fr}
@@ -541,6 +544,14 @@ footer{background:#0b1424;color:#93a3bb;padding:44px 0 26px;font-size:13.5px}
         <li>家庭住址、生日等任何个人资料</li>
         <li>公告本身署了名，才出现姓名与职务，且只按原文照抄，不做拼接和补全</li>
       </ul>
+    </div>
+    <div class="card"><div class="ic">🔎</div><h3>先核对，再花额度</h3>
+      <ul style="margin:10px 0 0;padding-left:18px;font-size:13.5px;line-height:1.85;color:#4b5563">
+        <li><strong>免费预览</strong> — 公司、国家、来源、日期在列表里直接可见，不用先扣额度</li>
+        <li><strong>一键回到原文</strong> — 每条联系方式都挂着它出自的公开页面，原文可以自己核对</li>
+        <li><strong>样本库</strong> — 20 条完整记录原样公开，不用注册</li>
+      </ul>
+      <a class="lnk" href="/leads/">打开样本库 →</a>
     </div>
   </div>
 </div></section>
