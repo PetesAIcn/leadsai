@@ -4,6 +4,16 @@ export function clean(s) {
   return String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
 }
 
+// TED sometimes returns every joint buyer's country in one field ("HRV,HRV").
+// Keep one usable code so country chips and filters stay clean.
+export function normCountry(raw) {
+  const s = String(raw == null ? '' : raw).toUpperCase();
+  const three = s.match(/[A-Z]{3}/);
+  if (three) return three[0];
+  const two = s.match(/[A-Z]{2}/);
+  return two ? two[0] : '';
+}
+
 export function today() {
   return new Date().toISOString().slice(0, 10);
 }

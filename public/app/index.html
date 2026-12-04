@@ -400,9 +400,11 @@ select:disabled{opacity:.55;cursor:not-allowed}
         <div class="full"><label data-i18n="Worker name / target description">Worker name / target description</label>
           <input id="hire-name" placeholder="e.g. Beverage importers in Europe" data-i18n-ph="e.g. Beverage importers in Europe"></div>
         <div><label data-i18n="Keywords (comma separated)">Keywords (comma separated)</label>
-          <input id="hire-kw" placeholder="food, beverage, catering" data-i18n-ph="food, beverage, catering"></div>
+          <input id="hire-kw" placeholder="food, beverage, catering" data-i18n-ph="food, beverage, catering"
+                 oninput="hintTerms()"><div id="kw-hint" style="font-size:11.5px;color:#6b7a95;margin-top:4px;line-height:1.5"></div></div>
         <div><label data-i18n="Countries (tap the ones with data)">Countries (tap the ones with data)</label>
-          <input id="hire-ct" placeholder="CZE, BGR, POL" data-i18n-ph="CZE, BGR, POL"></div>
+          <input id="hire-ct" placeholder="CZE, BGR, POL" data-i18n-ph="CZE, BGR, POL"
+                 oninput="hintTerms()"><div id="ct-hint" style="font-size:11.5px;color:#6b7a95;margin-top:4px;line-height:1.5"></div></div>
         <div class="full" id="hire-ct-chips" style="display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 2px"></div>
         <div class="full" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
           <button class="btn primary" onclick="hire()" data-i18n="Hire worker · 10 credits">Hire worker · 10 credits</button>
@@ -641,8 +643,11 @@ const I18N = { zh: {
   "Sample: {l}": "样本：{l}",
   "Unlocking a lead costs 1 credit · the 10 welcome credits cover your first 10": "解锁 1 条线索花 1 个额度；注册送的 10 个额度正好覆盖前 10 条。",
   "Countries (tap the ones with data)": "目标国家（点下面有数据的）",
-  "food, beverage, catering": "food, beverage, catering（品类词最有效）",
-  "CZE, BGR, POL": "CZE, BGR, POL，也可以点下面的国家",
+  "CZE, BGR, POL": "德国、法国、荷兰（中文也行，也可以点下面的国家）",
+  "food, beverage, catering": "饮料、食品、批发（中文也行，会按各国语言去查）",
+  "Will search: {l}": "将按这些词检索：{l}",
+  "Not recognised: {l} · try a category word or a country name": "没识别：{l}，换个品类词或国家名试试",
+  "Recognised as: {l}": "已识别：{l}",
   "Edit conditions": "改条件",
   "Save": "保存",
   "Editing conditions is free": "改条件不扣额度",
@@ -779,21 +784,31 @@ function ctLabel(v){
 }
 const A3A2 = {AUT:'AT',BEL:'BE',BGR:'BG',HRV:'HR',CYP:'CY',CZE:'CZ',DNK:'DK',EST:'EE',FIN:'FI',FRA:'FR',DEU:'DE',GRC:'GR',HUN:'HU',IRL:'IE',ITA:'IT',LVA:'LV',LTU:'LT',LUX:'LU',MLT:'MT',NLD:'NL',POL:'PL',PRT:'PT',ROU:'RO',SVK:'SK',SVN:'SI',ESP:'ES',SWE:'SE',GBR:'GB',NOR:'NO',CHE:'CH',ISL:'IS',LIE:'LI',TUR:'TR',SRB:'RS',UKR:'UA',MDA:'MD',MKD:'MK',ALB:'AL',BIH:'BA',MNE:'ME',RUS:'RU',USA:'US',CAN:'CA',AUS:'AU',NZL:'NZ',JPN:'JP',KOR:'KR',CHN:'CN',IND:'IN',SGP:'SG',ARE:'AE',SAU:'SA',ISR:'IL',ZAF:'ZA',BRA:'BR',MEX:'MX',TWN:'TW',HKG:'HK',MAC:'MO',KWT:'KW',QAT:'QA',EGY:'EG',MAR:'MA',NGA:'NG',KEN:'KE',ARG:'AR',CHL:'CL',COL:'CO',PER:'PE',THA:'TH',VNM:'VN',MYS:'MY',IDN:'ID',PHL:'PH',PAK:'PK',BGD:'BD',LKA:'LK'};
 let _dn=null,_dnLang='';
+// Some TED notices arrive with every joint buyer's country glued together
+// ("HRV,HRV,HRV"). Keep the first usable code so names and chips stay clean.
+function normCode(code){
+  const s = String(code==null?'':code).toUpperCase();
+  const m = s.match(/[A-Z]{3}/);
+  if(m) return m[0];
+  const two = s.match(/[A-Z]{2}/);
+  return two ? two[0] : '';
+}
 function countryName(code){
   if(!code) return '';
   if(!_dn || _dnLang!==LANG){
     try{ _dn=new Intl.DisplayNames([LANG==='zh'?'zh-CN':'en'],{type:'region'}); }catch(e){ _dn=null; }
     _dnLang=LANG;
   }
-  const c=String(code).trim().toUpperCase();
+  const c=normCode(code);
   const a2 = c.length===2 ? c : A3A2[c];
   if(a2 && _dn){ try{ return _dn.of(a2) || code; }catch(e){} }
   return code;
 }
 function regExtra(x){
-  const rg=(x.region||'').trim(), c=(x.country||'').trim();
+  const rg=(x.region||'').trim(), c=normCode(x.country);
   if(!rg) return '';
   if(c && rg.toUpperCase()===c.toUpperCase()) return '';
+  if(c && rg.split(',').some(v=>v.trim().toUpperCase()===c)) return '';
   return rg.length>26 ? rg.slice(0,26) : rg;
 }
 const SIG_ZH = { 'public procurement notice': '公开采购公告' };
@@ -1052,7 +1067,7 @@ async function loadLeads(){
     // Stale worker filter (e.g. worker fired in another tab) -> clear it.
     if(AGENT_FILTER && !d.agentFilter){ AGENT_FILTER=null; renderAgentFilter(); }
     // 国家下拉累积所有已见国家，不随分页重建为空
-    LEADS.forEach(x=>{ if(x.country) ALL_COUNTRIES.add(x.country); });
+    LEADS.forEach(x=>{ const c=normCode(x.country); if(c) ALL_COUNTRIES.add(c); });
     const sel=$('country'), cur=sel.value;
     const ccSort=(a,b)=>countryName(a).localeCompare(countryName(b), LANG==='zh'?'zh-CN':'en');
     sel.innerHTML='<option value="">'+t('All countries')+'</option>'+[...ALL_COUNTRIES].sort(ccSort).map(c=>`<option value="${esc(c)}">${esc(countryName(c))}</option>`).join('');
@@ -1367,10 +1382,41 @@ async function loadPoolCountries(){
     ctChips();
   }catch(e){ /* the form still works with typed codes */ }
 }
+let _hintTimer = null;
+// Show, while typing, what a Chinese keyword or country will actually be sent as.
+function hintTerms(){
+  clearTimeout(_hintTimer);
+  _hintTimer = setTimeout(async () => {
+    const kw = $('hire-kw').value.split(',').map(x=>x.trim()).filter(Boolean);
+    const ct = $('hire-ct').value.split(',').map(x=>x.trim()).filter(Boolean);
+    if(!kw.length) $('kw-hint').innerHTML='';
+    if(!ct.length) $('ct-hint').innerHTML='';
+    if(!kw.length && !ct.length) return;
+    try{
+      const r = await fetch('/api/terms/resolve',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({keywords:kw,countries:ct})});
+      const d = await r.json();
+      if(kw.length){
+        const out = (d.keywords||[]).filter(w=>!/[\u4e00-\u9fff]/.test(w));
+        let html = out.length ? t('Will search: {l}',{l:out.slice(0,8).join(' · ')+(out.length>8?' …':'')}) : '';
+        if((d.unknownKeywords||[]).length)
+          html += (html?'<br>':'') + `<span style="color:#b42318">${esc(t('Not recognised: {l} · try a category word or a country name',{l:d.unknownKeywords.join(', ')}))}</span>`;
+        $('kw-hint').innerHTML = html;
+      }
+      if(ct.length){
+        const pairs = Object.keys(d.countryMap||{}).map(k=>k+' → '+d.countryMap[k]);
+        let html = pairs.length ? t('Recognised as: {l}',{l:pairs.join(' · ')}) : '';
+        if((d.unknownCountries||[]).length)
+          html += (html?'<br>':'') + `<span style="color:#b42318">${esc(t('Not recognised: {l} · try a category word or a country name',{l:d.unknownCountries.join(', ')}))}</span>`;
+        $('ct-hint').innerHTML = html;
+      }
+    }catch(e){ /* hints are cosmetic; the form still submits */ }
+  }, 400);
+}
 async function previewHire(){
   if(!requireAuth()) return;
   const kw = $('hire-kw').value.split(',').map(x=>x.trim()).filter(Boolean);
-  const ct = $('hire-ct').value.split(',').map(x=>x.trim().toUpperCase()).filter(Boolean);
+  const ct = $('hire-ct').value.split(',').map(x=>x.trim()).filter(Boolean);
   const box = $('hire-check');
   box.innerHTML = `<div class="muted" style="font-size:12.5px">${t('Checking the pool…')}</div>`;
   try{
@@ -1387,6 +1433,10 @@ async function previewHire(){
     if(dead.length) html += `<div style="color:#b42318">${t('Keywords with zero rows: {l}',{l:dead.join('、')})}</div>`;
     if(r.unknownCountries && r.unknownCountries.length)
       html += `<div style="color:#b42318">${t('No data in the pool for: {l}',{l:r.unknownCountries.join(', ')})}</div>`;
+    if(kw.some(k=>/[\u4e00-\u9fff]/.test(k)) && r.expandedKeywords && r.expandedKeywords.length)
+      html += `<div class="muted">${t('Will search: {l}',{l:r.expandedKeywords.slice(0,8).join(' · ')})}</div>`;
+    if(r.unknownKeywords && r.unknownKeywords.length)
+      html += `<div style="color:#b42318">${t('Not recognised: {l} · try a category word or a country name',{l:r.unknownKeywords.join(', ')})}</div>`;
     if(r.sample && r.sample.length)
       html += `<div class="muted">${t('Sample: {l}',{l:r.sample.map(x=>x.co).join(' · ')})}</div>`;
     html += `<div class="muted">${t('Unlocking a lead costs 1 credit · the 10 welcome credits cover your first 10')}</div></div>`;

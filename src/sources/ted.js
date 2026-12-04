@@ -2,7 +2,7 @@
 // Free, keyless JSON API: POST https://api.ted.europa.eu/v3/notices/search
 // Docs: https://docs.ted.europa.eu/api/latest
 
-import { clean, firstLang, multilingual, num, today, fetchJson, truncate, isRoleMailbox } from '../utils.js';
+import { clean, firstLang, multilingual, num, today, fetchJson, truncate, isRoleMailbox, normCountry } from '../utils.js';
 
 function firstValue(v) {
   if (Array.isArray(v)) return clean(v.find(Boolean) || '');
@@ -58,7 +58,7 @@ async function grabTedSingle({ limit = 100, keyword = 'food', days = 90 } = {}) 
     const buyer = firstLang(n['buyer-name']);
     const title = multilingual(n['notice-title']);
     if (!pub || !buyer) continue;
-    const country = firstValue(n['buyer-country']);
+    const country = normCountry(firstValue(n['buyer-country']));
     // TED puts every joint buyer on one notice. Keep the lead readable: name the
     // first buyer, but say how many organisations are behind the notice.
     const buyerCount = Array.isArray(n['buyer-name'])

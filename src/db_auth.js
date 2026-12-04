@@ -4,6 +4,7 @@
 
 import { classify } from './classify.js';
 import { hashPassword, normalizeEmail } from './auth.js';
+import { normCountry } from './utils.js';
 
 // ---- Users ----------------------------------------------------------------
 export async function createUser(db, { email, password, name = '' }) {
@@ -184,7 +185,7 @@ export async function previewAgentMatch(db, profile) {
   const all = rows.results || [];
   const poolCountries = {};
   for (const L of all) {
-    const c = String(L.country || '').toUpperCase();
+    const c = normCountry(L.country);
     if (c) poolCountries[c] = (poolCountries[c] || 0) + 1;
   }
   let hits = 0;
@@ -192,7 +193,7 @@ export async function previewAgentMatch(db, profile) {
   for (const L of all) {
     if (!matchProfile(L, profile)) continue;
     hits += 1;
-    if (sample.length < 3) sample.push({ id: L.id, co: L.co, country: L.country, snippet: L.snippet });
+    if (sample.length < 3) sample.push({ id: L.id, co: L.co, country: normCountry(L.country), snippet: L.snippet });
   }
   return {
     hits,

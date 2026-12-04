@@ -4,6 +4,8 @@
 // POST /api/agents/:id/mine
 // Cron: one dedicated source per trigger (see wrangler.toml).
 
+import { expandKeywords } from './keywords.js';
+import { expandCountries } from './countries.js';
 import { jsonResponse, sourceForCron, CRON_GROUPS, SOURCES, today } from './utils.js';
 import {
   saveLeads, listLeads, getLead, stats, setSetting, getSetting,
@@ -498,6 +500,19 @@ async function handleApi(request, env, url) {
     }
   }
 
+  // Lets the hire form preview what a Chinese keyword / country turns into
+  // before spending credits. Anonymous, cheap, no pool scan.
+  if (path === '/api/terms/resolve' && method === 'POST') {
+    let body = {};
+    try { body = await request.json(); } catch { /* empty */ }
+    const kw = expandKeywords(body.keywords || []);
+    const ct = expandCountries(body.countries || []);
+    return jsonResponse({
+      keywords: kw.words, unknownKeywords: kw.unknown, keywordMap: kw.map,
+      countries: ct.codes, unknownCountries: ct.unknown, countryMap: ct.map,
+    });
+  }
+
   // Dry run for the hire form: free, no credits, tells the user how many
   // leads the keywords + countries would actually reach today.
   if (path === '/api/agents/preview' && method === 'POST') {
@@ -505,8 +520,10 @@ async function handleApi(request, env, url) {
     if (!user) return jsonResponse({ error: 'not authenticated' }, 401);
     let body = {};
     try { body = await request.json(); } catch { /* empty */ }
-    const keywords = (body.keywords || []).map(k => String(k || '').trim().slice(0, 40)).filter(Boolean).slice(0, 12);
-    const countries = (body.countries || []).map(c => String(c || '').trim().toUpperCase()).filter(Boolean).slice(0, 12);
+    const kw = expandKeywords((body.keywords || []).map(k => String(k || '').trim().slice(0, 40)).filter(Boolean));
+    const ct = expandCountries(body.countries || []);
+    const keywords = kw.words;
+    const countries = ct.codes;
     const r = await previewAgentMatch(env.DB, { keywords, countries });
     const known = Object.keys(r.poolCountries);
     const unknownCountries = countries.filter(c => !known.includes(c));
@@ -519,6 +536,11 @@ async function handleApi(request, env, url) {
       pool: r.pool,
       sample: r.sample,
       keywords: r.keywords,
+      expandedKeywords: keywords,
+      unknownKeywords: kw.unknown,
+      keywordMap: kw.map,
+      resolvedCountries: countries,
+      countryMap: ct.map,
       unknownCountries,
       countriesInPool,
     });
@@ -538,8 +560,8 @@ async function handleApi(request, env, url) {
     const name = String(body.name || '').trim();
     if (!name) return jsonResponse({ error: 'name is required' }, 400);
     let keywords = [], countries = [];
-    try { keywords = (body.keywords || []).slice(0, 12); } catch { keywords = []; }
-    try { countries = (body.countries || []).slice(0, 12); } catch { countries = []; }
+    try { keywords = expandKeywords((body.keywords || []).slice(0, 12)).words; } catch { keywords = []; }
+    try { countries = expandCountries((body.countries || []).slice(0, 12)).codes; } catch { countries = []; }
     const charge = await chargeCredits(env.DB, user.id, 10, 'Hire digital worker');
     if (!charge.ok) {
       return jsonResponse({ error: 'Insufficient credits (need 10)', points: charge.points }, 402);
@@ -567,8 +589,8 @@ async function handleApi(request, env, url) {
     let body = {};
     try { body = await request.json(); } catch { /* empty */ }
     const ok = await updateAgentProfile(env.DB, user.id, id, {
-      keywords: body.keywords || [],
-      countries: body.countries || [],
+      keywords: expandKeywords(body.keywords || []).words,
+      countries: expandCountries(body.countries || []).codes,
     });
     if (!ok) return jsonResponse({ error: 'worker not found' }, 404);
     return jsonResponse({ ok: true, id });
