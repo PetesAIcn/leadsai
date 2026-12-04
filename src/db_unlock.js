@@ -1,9 +1,11 @@
 // Contact unlock layer. Lead metadata stays public; contact details are gated.
-// Each user gets FREE_UNLOCKS free contact reveals; after that 1 credit each.
+// Every reveal costs 1 credit. A new account is seeded with 10 welcome credits,
+// which is exactly what covers the first 10 reveals — there is no separate free
+// quota, so the "first 10 free" promise and the welcome balance cannot drift.
 // A lead mined by a user's worker is exclusively unlockable by that owner for
 // EXCLUSIVE_DAYS days; other users are locked out during the window.
 
-export const FREE_UNLOCKS = 10;
+export const FREE_UNLOCKS = 0;
 export const EXCLUSIVE_DAYS = 7;
 
 // Map of lead_id -> primary contact for a batch of rows, but ONLY for leads the
@@ -110,7 +112,7 @@ export async function isUnlocked(db, uid, leadId) {
 }
 
 // Unlock one lead's contacts. Idempotent: returns existing state if already unlocked.
-// Enforces worker exclusivity first, then the 10-free / 1-credit rule.
+// Enforces worker exclusivity first, then charges 1 credit per reveal.
 // Returns { ok, creditsCharged, points, already } or { ok:false, error, points }.
 export async function unlockLead(db, uid, leadId) {
   leadId = parseInt(leadId, 10);
@@ -137,7 +139,7 @@ export async function unlockLead(db, uid, leadId) {
     };
   }
 
-  // Free quota = number of previously unlocked leads below the threshold.
+  // Every reveal is charged; FREE_UNLOCKS stays exported for the API shape.
   const used = await db.prepare(
     'SELECT COUNT(*) c FROM unlocked_contacts WHERE user_id=?'
   ).bind(uid).first();

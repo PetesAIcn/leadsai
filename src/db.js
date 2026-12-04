@@ -6,7 +6,7 @@ import { classify } from './classify.js';
 export async function getAccount(db) {
   let a = await db.prepare('SELECT * FROM account WHERE id=1').first();
   if (!a) {
-    await db.prepare('INSERT OR IGNORE INTO account(id,points) VALUES(1,100)').run();
+    await db.prepare('INSERT OR IGNORE INTO account(id,points) VALUES(1,10)').run();
     a = await db.prepare('SELECT * FROM account WHERE id=1').first();
   }
   const logs = await db.prepare(

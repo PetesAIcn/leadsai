@@ -364,7 +364,7 @@ select:disabled{opacity:.55;cursor:not-allowed}
     <div class="hero"><div><h1 data-i18n="My contacts">My contacts</h1><p data-i18n="Every contact you have unlocked. Unlock once, keep forever — reopen, copy or export them any time without spending credits again.">Every contact you have unlocked. Unlock once, keep forever — reopen, copy or export them any time without spending credits again.</p><p class="muted" style="font-size:12.5px;line-height:1.75;max-width:880px" data-i18n="Fields are the institutional set only: a role mailbox, a switchboard number or an official website, each with its source link. Export CSV writes the same columns (company, country, region, signal, classification, source, source URL, contact type, contact value, unlocked date) and contains no personal contact data.">Fields are the institutional set only: a role mailbox, a switchboard number or an official website, each with its source link. Export CSV writes the same columns (company, country, region, signal, classification, source, source URL, contact type, contact value, unlocked date) and contains no personal contact data.</p></div></div>
     <div class="cards">
       <div class="card"><div class="k" data-i18n="Unlocked leads">Unlocked leads</div><div class="v" id="sv-total">—</div><div class="s" data-i18n="kept forever">kept forever</div></div>
-      <div class="card"><div class="k" data-i18n="Free unlocks used">Free unlocks used</div><div class="v" id="sv-free">—</div><div class="s" data-i18n="first 10 contacts are free">first 10 contacts are free</div></div>
+      <div class="card"><div class="k" data-i18n="Contacts unlocked">Contacts unlocked</div><div class="v" id="sv-free">—</div><div class="s" data-i18n="1 credit per unlock · the 10 welcome credits cover the first 10">1 credit per unlock · the 10 welcome credits cover the first 10</div></div>
       <div class="card"><div class="k" data-i18n="Contacts saved">Contacts saved</div><div class="v" id="sv-contacts">—</div><div class="s" data-i18n="role email · office phone · website">role email · office phone · website</div></div>
     </div>
     <div class="funnel" id="sv-funnel"></div>
@@ -387,7 +387,7 @@ select:disabled{opacity:.55;cursor:not-allowed}
     <div id="sv-empty" class="sv-empty" style="display:none">
       <div class="sv-ico">🔓</div>
       <h3 data-i18n="No unlocked contacts yet">No unlocked contacts yet</h3>
-      <p data-i18n-html="svEmpty">Open any lead in the workspace and tap <b>Unlock</b> — the first 10 contacts are free. They will show up here permanently.</p>
+      <p data-i18n-html="svEmpty">Open any lead in the workspace and tap <b>Unlock</b> — the 10 welcome credits cover your first 10 contacts. They will show up here permanently.</p>
       <button class="btn primary" onclick="go('leads')" data-i18n="Browse leads">Browse leads</button>
     </div>
   </section>
@@ -448,7 +448,7 @@ select:disabled{opacity:.55;cursor:not-allowed}
         <div style="margin-top:14px">
           <div class="rules" data-i18n-html="rules">
             · Each worker mines up to <b>100</b> new leads per batch when credits are available<br>
-            · First <b>10</b> contact unlocks are <b>free</b>; after that each contact costs <b>1</b> credit (unlock once, keep forever)<br>
+            · Your <b>10</b> welcome credits cover the first <b>10</b> contact unlocks; after that each contact costs <b>1</b> credit (unlock once, keep forever)<br>
             · Hiring a worker costs <b>10</b> credits; each scan costs <b>10</b> credits<br>
             · Workers pause automatically when credits run out; top up to resume
           </div>
@@ -560,11 +560,11 @@ const I18N = { zh: {
   "Company, country and the original source are public — all three checks are open for this lead.": "公司、国家、原始来源都是公开的，这条的三个核对入口已全部可用。",
   "Reserved by another worker's owner · unlocks in {n} day(s).": "被其他用户的数字员工占用，{n} 天后解锁。",
   "Mined by your worker · yours alone for {n} more day(s)": "由你的数字员工挖到 · 独占还剩 {n} 天",
-  "Contacts locked. Unlock now · first {n} free": "联系方式未解锁。立即解锁 · 前 {n} 条免费",
+  "Contacts locked. Unlock now · first {n} free": "联系方式未解锁。立即解锁 · 前 {n} 条用注册送的额度",
   "Your worker · {n}d": "你的员工 · {n} 天",
   "Reserved · {n}d": "已占用 · {n} 天",
   "Unlocks in {n} day(s)": "{n} 天后解锁",
-  "First {n} unlocks are free": "前 {n} 次解锁免费",
+  "Unlock costs 1 credit · the 10 welcome credits cover the first 10": "解锁 1 条扣 1 额度，注册送的 10 个额度正好够前 10 条",
   "{from}–{to} of {total} · page {p}/{pages}": "{from}–{to} / 共 {total} 条 · 第 {p}/{pages} 页",
   "Resend {n}s": "{n} 秒后重发",
   "Code sent to {email} · expires in {m} min": "验证码已发送到 {email}，{m} 分钟内有效",
@@ -572,11 +572,11 @@ const I18N = { zh: {
   "Sign in to continue": "请先登录",
   "Sign in to unlock contacts": "登录后才能解锁联系方式",
   "Verification code sent": "验证码已发送",
-  "Welcome! 100 credits added.": "注册成功，已送 100 额度。",
+  "Welcome! 10 credits added.": "注册成功，已送 10 个额度，正好够解锁前 10 条。",
   "Signed in.": "已登录。",
   "Signed out.": "已退出。",
   "Unlocked · 1 credit used ({p} left)": "已解锁 · 消耗 1 额度（剩余 {p}）",
-  "Unlocked free · {p} credits left": "免费解锁 · 剩余 {p} 额度",
+  "Unlocked · {p} credits left": "解锁成功 · 剩余 {p} 额度",
   "Enter a valid email first": "请先填写有效邮箱",
   "Security check is still loading. Please try again in a moment.": "安全验证还在加载，请几秒后再试。",
   "Email is required": "请填写邮箱",
@@ -591,8 +591,8 @@ const I18N = { zh: {
   "Fields are the institutional set only: a role mailbox, a switchboard number or an official website, each with its source link. Export CSV writes the same columns (company, country, region, signal, classification, source, source URL, contact type, contact value, unlocked date) and contains no personal contact data.": "字段只有机构级联系信息：职能邮箱、总机电话或官方网站，每条都附来源链接。导出的 CSV 列与页面一致（公司、国家、地区、信号、类型、来源、来源链接、联系方式类型、联系方式、解锁日期），不含任何个人联系方式。",
   "Unlocked leads": "已解锁线索",
   "kept forever": "永久保留",
-  "Free unlocks used": "免费解锁已用",
-  "first 10 contacts are free": "前 10 条免费",
+  "Contacts unlocked": "已解锁联系方式",
+  "1 credit per unlock · the 10 welcome credits cover the first 10": "解锁 1 条扣 1 额度，注册送的 10 个额度正好够前 10 条",
   "Contacts saved": "已存联系方式",
   "role email · office phone · website": "职能邮箱 · 总机电话 · 官网",
   "Search by company, country or signal…": "搜索公司、国家或信号…",
@@ -602,7 +602,7 @@ const I18N = { zh: {
   "Refresh": "刷新",
   "Sign in to see your unlocked contacts.": "登录后查看你已解锁的联系方式。",
   "No unlocked contacts yet": "还没有解锁的联系方式",
-  "svEmpty": "在线索工作台打开任意一条线索，点 <b>解锁</b> —— 前 10 条免费。解锁后会永久出现在这里。",
+  "svEmpty": "在线索工作台打开任意一条线索，点 <b>解锁</b> —— 注册送的 10 个额度够你解锁前 10 条。解锁后会永久出现在这里。",
   "Browse leads": "去看线索",
   "Contacts": "联系方式",
   "Unlocked": "解锁时间",
@@ -639,7 +639,7 @@ const I18N = { zh: {
   "Keywords with zero rows: {l}": "池里查不到这些词：{l}",
   "No data in the pool for: {l}": "池里还没有这些国家的数据：{l}",
   "Sample: {l}": "样本：{l}",
-  "Unlocking a lead costs 1 credit · first 10 are free": "解锁 1 条线索花 1 个额度，前 10 次免费。",
+  "Unlocking a lead costs 1 credit · the 10 welcome credits cover your first 10": "解锁 1 条线索花 1 个额度；注册送的 10 个额度正好覆盖前 10 条。",
   "Countries (tap the ones with data)": "目标国家（点下面有数据的）",
   "food, beverage, catering": "food, beverage, catering（品类词最有效）",
   "CZE, BGR, POL": "CZE, BGR, POL，也可以点下面的国家",
@@ -674,7 +674,7 @@ const I18N = { zh: {
   "Growth · most popular": "成长版 · 最受欢迎",
   "800 credits · $0.074 / credit": "800 额度 · $0.074 / 条",
   "Scale · teams": "规模版 · 适合团队",
-  "rules": "· 额度充足时，每个员工每轮最多挖 <b>100</b> 条新线索<br>· 前 <b>10</b> 次解锁联系方式<b>免费</b>，之后每条 <b>1</b> 额度（解锁一次，永久保留）<br>· 雇佣员工 <b>10</b> 额度，每轮扫描 <b>10</b> 额度<br>· 额度用完后员工自动暂停，充值即恢复",
+  "rules": "· 额度充足时，每个员工每轮最多挖 <b>100</b> 条新线索<br>· 注册送的 <b>10</b> 个额度正好覆盖前 <b>10</b> 条联系方式，之后每条 <b>1</b> 额度（解锁一次，永久保留）<br>· 雇佣员工 <b>10</b> 额度，每轮扫描 <b>10</b> 额度<br>· 额度用完后员工自动暂停，充值即恢复",
   "No transactions yet": "还没有交易记录",
   "Loading…": "加载中…",
   "Checkout unavailable: {m}": "暂时无法结账：{m}",
@@ -798,7 +798,6 @@ function toggleLang(){
 }
 let LEADS = [], AGENTS = [];
 let ACCOUNT = { points: 0, hasRecharged: false, paused: false, dailyCost: 0, logs: [] };
-let FREE_PEEK_DISPLAY = 10;  // overridden by /api/leads freeUnlocks
 
 // ---- Auth state (AUTH_V1) -------------------------------------------------
 const TOKEN_KEY = 'ls_token';
@@ -954,7 +953,7 @@ async function submitAuth(ev){
     setToken(d.token); USER=d.user||{email};
     closeAuth(); renderAuth();
     await loadAccount();
-    toast(t(isReset?'Password updated. You are signed in.':AUTH_MODE==='register'?'Welcome! 100 credits added.':'Signed in.'));
+    toast(t(isReset?'Password updated. You are signed in.':AUTH_MODE==='register'?'Welcome! 10 credits added.':'Signed in.'));
     await Promise.all([loadAgents(),loadLeads()]);
   }catch(e){ err.textContent=errText(e.message); if(AUTH_MODE==='register'||isReset) resetTurnstile(); }
   finally{ btn.disabled=false; btn.textContent=t(isReset?'Set new password':AUTH_MODE==='register'?'Create account':'Sign in'); }
@@ -1031,7 +1030,6 @@ async function loadLeads(){
     const d = await api('/api/leads?'+p);
     LEADS = d.leads||[];
     LEAD_TOTAL = d.total ?? LEADS.length;
-    if(d.freeUnlocks!=null) FREE_PEEK_DISPLAY = d.freeUnlocks;
     if(d.exclusiveDays!=null) EXCLUSIVE_DAYS = d.exclusiveDays;
     // Stale worker filter (e.g. worker fired in another tab) -> clear it.
     if(AGENT_FILTER && !d.agentFilter){ AGENT_FILTER=null; renderAgentFilter(); }
@@ -1096,7 +1094,7 @@ async function unlockContact(id){
   if(!USER){ toast(t('Sign in to unlock contacts')); openAuth('login'); return; }
   try{
     const r = await api('/api/leads/'+id+'/unlock',{method:'POST'});
-    toast(t(r.creditsCharged ? 'Unlocked · 1 credit used ({p} left)' : 'Unlocked free · {p} credits left',{p:r.points}));
+    toast(t(r.creditsCharged ? 'Unlocked · 1 credit used ({p} left)' : 'Unlocked · {p} credits left',{p:r.points}));
     if(r.points!=null) ACCOUNT.points=r.points;
     leadCache.delete(id);
     await loadLeads();
@@ -1124,7 +1122,7 @@ function renderRows(){
     let contactCell;
     if(unlocked) contactCell = esc(String(contact).slice(0,26));
     else if(blocked) contactCell = `<span class="muted" title="${t('Unlocks in {n} day(s)',{n:x.otherDaysLeft})}">🔒 ${t('Reserved')}</span>`;
-    else contactCell = `<span class="link" onclick="event.stopPropagation();unlockContact(${x.id})" title="${t('First {n} unlocks are free',{n:FREE_PEEK_DISPLAY})}">🔓 ${t('Unlock')}</span>`;
+    else contactCell = `<span class="link" onclick="event.stopPropagation();unlockContact(${x.id})" title="${t('Unlock costs 1 credit · the 10 welcome credits cover the first 10')}">🔓 ${t('Unlock')}</span>`;
     const badge = exclusiveBadge(x);
     return `<tr data-lead="${x.id}" onclick="openLead(${x.id})">
       <td data-label="Company"><div class="co" title="${esc(x.co)}">${esc(x.co)}</div><div class="sub">${esc(x.source_name)}${badge?' · '+badge:''}</div></td>
@@ -1193,7 +1191,7 @@ async function openLead(id){
       contacts = `${mineNote}<div class="locked" style="padding:14px 0">🔒 ${t('Contacts locked')}
         <div style="margin-top:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
           <button class="btn primary" onclick="unlockContact(${id})">${t('Unlock this lead')}</button>
-          <span class="muted" style="font-size:12px">${t('First {n} unlocks are free',{n:FREE_PEEK_DISPLAY})}</span>
+          <span class="muted" style="font-size:12px">${t('Unlock costs 1 credit · the 10 welcome credits cover the first 10')}</span>
         </div></div>`;
     }
     $('sheet').innerHTML = `
@@ -1373,7 +1371,7 @@ async function previewHire(){
       html += `<div style="color:#b42318">${t('No data in the pool for: {l}',{l:r.unknownCountries.join(', ')})}</div>`;
     if(r.sample && r.sample.length)
       html += `<div class="muted">${t('Sample: {l}',{l:r.sample.map(x=>x.co).join(' · ')})}</div>`;
-    html += `<div class="muted">${t('Unlocking a lead costs 1 credit · first 10 are free')}</div></div>`;
+    html += `<div class="muted">${t('Unlocking a lead costs 1 credit · the 10 welcome credits cover your first 10')}</div></div>`;
     box.innerHTML = html;
   }catch(e){ box.innerHTML = `<div style="color:#b42318;font-size:12.5px">${esc(errText(e.message))}</div>`; }
 }
@@ -1483,7 +1481,7 @@ window.addEventListener('popstate',()=>refreshPageData(activatePage(pageFromUrl(
 
 
 // ---------------- My contacts (unlocked leads) ----------------
-let SAVED = [], SAVED_USED = 0, SAVED_FREE = 10, SAVED_COUNTS = {}, SAVED_STAGE = '';
+let SAVED = [], SAVED_USED = 0, SAVED_COUNTS = {}, SAVED_STAGE = '';
 
 async function loadSaved(){
   if(!USER){
@@ -1496,7 +1494,6 @@ async function loadSaved(){
     SAVED = d.leads || [];
     SAVED_USED = d.used || SAVED.length;
     SAVED_COUNTS = d.stageCounts || {};
-    if(d.freeUnlocks!=null) SAVED_FREE = d.freeUnlocks;
     renderSaved();
   }catch(e){
     $('sv-rows').innerHTML = '<tr><td colspan="7" class="empty">'+esc(e.message)+'</td></tr>';
@@ -1526,7 +1523,7 @@ function renderSaved(){
   }).join('') + `<button class="fchip clear${SAVED_STAGE===''?' on':''}" onclick="setSavedStage('')">${t('All · {n}',{n:SAVED.length})}</button>`;
   const total = SAVED.reduce((n,x)=>n+publicContacts(x.contacts).length,0);
   $('sv-total').textContent = SAVED.length;
-  $('sv-free').textContent = Math.min(SAVED_USED, SAVED_FREE)+' / '+SAVED_FREE;
+  $('sv-free').textContent = SAVED_USED;
   $('sv-contacts').textContent = total;
   const visible = SAVED_STAGE ? SAVED.filter(x=>(x.stage||'New')===SAVED_STAGE) : SAVED;
   const has = visible.length>0;

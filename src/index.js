@@ -367,7 +367,7 @@ async function handleApi(request, env, url) {
     });
   }
 
-  // Unlock a lead's contacts (10 free, then 1 credit each). Must be logged in.
+  // Unlock a lead's contacts: 1 credit per reveal. Must be logged in.
   const unlockMatch = path.match(/^\/api\/leads\/(\d+)\/unlock$/);
   if (unlockMatch && method === 'POST') {
     const user = await userFromRequest(request, env);

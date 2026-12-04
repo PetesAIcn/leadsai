@@ -14,13 +14,14 @@ export async function createUser(db, { email, password, name = '' }) {
   ).bind(email, hash, salt, String(name || '').slice(0, 80)).run();
   const uid = r?.meta?.last_row_id;
   if (!uid) throw new Error('failed to create user');
-  // New user gets a welcome account (100 credits). No worker is pre-hired —
+  // New user gets a welcome account (10 credits — exactly the first 10 contact
+  // unlocks). No worker is pre-hired —
   // users create their own workers through the "Hire a digital worker" form.
   await db.prepare(
-    'INSERT INTO account(user_id, points, has_recharged, paused) VALUES(?,100,0,0)'
+    'INSERT INTO account(user_id, points, has_recharged, paused) VALUES(?,10,0,0)'
   ).bind(uid).run();
   await db.prepare(
-    "INSERT INTO point_logs(user_id, title, delta, balance) VALUES(?,'Welcome credits','+100',100)"
+    "INSERT INTO point_logs(user_id, title, delta, balance) VALUES(?,'Welcome credits','+10',10)"
   ).bind(uid).run();
   return { id: uid, email };
 }
@@ -42,7 +43,7 @@ export async function getAccount(db, uid) {
   let a = await db.prepare('SELECT * FROM account WHERE user_id=?').bind(uid).first();
   if (!a) {
     await db.prepare(
-      'INSERT OR IGNORE INTO account(user_id, points) VALUES(?,100)'
+      'INSERT OR IGNORE INTO account(user_id, points) VALUES(?,10)'
     ).bind(uid).run();
     a = await db.prepare('SELECT * FROM account WHERE user_id=?').bind(uid).first();
   }
