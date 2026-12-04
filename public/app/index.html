@@ -358,87 +358,87 @@ select:disabled{opacity:.55;cursor:not-allowed}
   </section>
 
   <section class="page" id="page-saved">
-    <div class="hero"><div><h1>My contacts</h1><p>Every contact you have unlocked. Unlock once, keep forever — reopen, copy or export them any time without spending credits again. <span style="color:var(--muted)">Fields are the institutional set only: a role mailbox, a switchboard number or an official website, each with its source link. Export CSV writes the same columns (company, country, region, signal, classification, source, source URL, contact type, contact value, unlocked date) and contains no personal contact data.</span></p></div></div>
+    <div class="hero"><div><h1 data-i18n="My contacts">My contacts</h1><p data-i18n="Every contact you have unlocked. Unlock once, keep forever — reopen, copy or export them any time without spending credits again.">Every contact you have unlocked. Unlock once, keep forever — reopen, copy or export them any time without spending credits again.</p><p class="muted" style="font-size:12.5px;line-height:1.75;max-width:880px" data-i18n="Fields are the institutional set only: a role mailbox, a switchboard number or an official website, each with its source link. Export CSV writes the same columns (company, country, region, signal, classification, source, source URL, contact type, contact value, unlocked date) and contains no personal contact data.">Fields are the institutional set only: a role mailbox, a switchboard number or an official website, each with its source link. Export CSV writes the same columns (company, country, region, signal, classification, source, source URL, contact type, contact value, unlocked date) and contains no personal contact data.</p></div></div>
     <div class="cards">
-      <div class="card"><div class="k">Unlocked leads</div><div class="v" id="sv-total">—</div><div class="s">kept forever</div></div>
-      <div class="card"><div class="k">Free unlocks used</div><div class="v" id="sv-free">—</div><div class="s">first 10 contacts are free</div></div>
-      <div class="card"><div class="k">Contacts saved</div><div class="v" id="sv-contacts">—</div><div class="s">role email · office phone · website</div></div>
+      <div class="card"><div class="k" data-i18n="Unlocked leads">Unlocked leads</div><div class="v" id="sv-total">—</div><div class="s" data-i18n="kept forever">kept forever</div></div>
+      <div class="card"><div class="k" data-i18n="Free unlocks used">Free unlocks used</div><div class="v" id="sv-free">—</div><div class="s" data-i18n="first 10 contacts are free">first 10 contacts are free</div></div>
+      <div class="card"><div class="k" data-i18n="Contacts saved">Contacts saved</div><div class="v" id="sv-contacts">—</div><div class="s" data-i18n="role email · office phone · website">role email · office phone · website</div></div>
     </div>
     <div class="funnel" id="sv-funnel"></div>
     <div class="toolbar">
-      <input id="sv-q" class="search" placeholder="Search by company, country or signal…">
-      <select id="sv-stage" aria-label="Filter by stage">
-        <option value="">All stages</option>
-        <option value="New">New</option>
-        <option value="Contacted">Contacted</option>
-        <option value="Qualified">Qualified</option>
-        <option value="Won">Won</option>
+      <input id="sv-q" class="search" placeholder="Search by company, country or signal…" data-i18n-ph="Search by company, country or signal…">
+      <select id="sv-stage" aria-label="Filter by stage" data-i18n-aria="Filter by stage">
+        <option value="" data-i18n="All stages">All stages</option>
+        <option value="New" data-i18n="New">New</option>
+        <option value="Contacted" data-i18n="Contacted">Contacted</option>
+        <option value="Qualified" data-i18n="Qualified">Qualified</option>
+        <option value="Won" data-i18n="Won">Won</option>
       </select>
-      <button class="btn small" onclick="exportSaved()">Export CSV</button>
-      <button class="btn small" onclick="loadSaved()">Refresh</button>
+      <button class="btn small" onclick="exportSaved()" data-i18n="Export CSV">Export CSV</button>
+      <button class="btn small" onclick="loadSaved()" data-i18n="Refresh">Refresh</button>
     </div>
     <table class="lead-table">
-      <thead><tr><th>Company</th><th>Location</th><th>Contacts</th><th>Type</th><th>Stage</th><th>Unlocked</th><th></th></tr></thead>
-      <tbody id="sv-rows"><tr><td colspan="7" class="empty">Sign in to see your unlocked contacts.</td></tr></tbody>
+      <thead><tr><th data-i18n="Company">Company</th><th data-i18n="Country">Location</th><th data-i18n="Contacts">Contacts</th><th data-i18n="Type">Type</th><th data-i18n="Stage">Stage</th><th data-i18n="Unlocked">Unlocked</th><th></th></tr></thead>
+      <tbody id="sv-rows"><tr><td colspan="7" class="empty" data-i18n="Sign in to see your unlocked contacts.">Sign in to see your unlocked contacts.</td></tr></tbody>
     </table>
     <div id="sv-empty" class="sv-empty" style="display:none">
       <div class="sv-ico">🔓</div>
-      <h3>No unlocked contacts yet</h3>
-      <p>Open any lead in the workspace and tap <b>Unlock</b> — the first 10 contacts are free. They will show up here permanently.</p>
-      <button class="btn primary" onclick="go('leads')">Browse leads</button>
+      <h3 data-i18n="No unlocked contacts yet">No unlocked contacts yet</h3>
+      <p data-i18n-html="svEmpty">Open any lead in the workspace and tap <b>Unlock</b> — the first 10 contacts are free. They will show up here permanently.</p>
+      <button class="btn primary" onclick="go('leads')" data-i18n="Browse leads">Browse leads</button>
     </div>
   </section>
 
   <section class="page" id="page-agents">
-    <div class="hero"><div><h1>Digital workers</h1><p>Hire a worker for your target market, then let it mine the shared global lead pool.</p></div></div>
+    <div class="hero"><div><h1 data-i18n="Digital workers">Digital workers</h1><p data-i18n="Hire a worker for your target market, then let it mine the shared global lead pool.">Hire a worker for your target market, then let it mine the shared global lead pool.</p></div></div>
     <div class="panel" style="margin-bottom:16px">
-      <h3>Hire a digital worker <span class="muted" style="font-weight:500;font-size:12px">· 10 credits each</span></h3>
+      <h3><span data-i18n="Hire a digital worker">Hire a digital worker</span> <span class="muted" style="font-weight:500;font-size:12px" data-i18n="· 10 credits each">· 10 credits each</span></h3>
       <div class="hire-form">
-        <div class="full"><label>Worker name / target description</label>
-          <input id="hire-name" placeholder="e.g. Beverage importers in Europe"></div>
-        <div><label>Keywords (comma separated)</label>
+        <div class="full"><label data-i18n="Worker name / target description">Worker name / target description</label>
+          <input id="hire-name" placeholder="e.g. Beverage importers in Europe" data-i18n-ph="e.g. Beverage importers in Europe"></div>
+        <div><label data-i18n="Keywords (comma separated)">Keywords (comma separated)</label>
           <input id="hire-kw" placeholder="beverage, drink, juice"></div>
-        <div><label>Countries (comma separated codes)</label>
+        <div><label data-i18n="Countries (comma separated codes)">Countries (comma separated codes)</label>
           <input id="hire-ct" placeholder="DEU, FRA, GBR"></div>
-        <div class="full"><button class="btn primary" onclick="hire()">Hire worker · 10 credits</button></div>
+        <div class="full"><button class="btn primary" onclick="hire()" data-i18n="Hire worker · 10 credits">Hire worker · 10 credits</button></div>
       </div>
     </div>
     <div class="list" id="agents"></div>
   </section>
 
   <section class="page" id="page-credits">
-    <div class="hero"><div><h1>Credits</h1><p>Balance, consumption rules, transaction history and top-up.</p></div></div>
+    <div class="hero"><div><h1 data-i18n="Credits">Credits</h1><p data-i18n="Balance, consumption rules, transaction history and top-up.">Balance, consumption rules, transaction history and top-up.</p></div></div>
     <div class="bal-card">
-      <div><div class="bal-num" id="cr-points">…</div><span class="bal-unit">credits available</span></div>
+      <div><div class="bal-num" id="cr-points">…</div><span class="bal-unit" data-i18n="credits available">credits available</span></div>
       <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
-        <span class="bal-status ok" id="cr-status">● Active</span>
+        <span class="bal-status ok" id="cr-status" data-i18n="● Active">● Active</span>
         <span class="muted" style="font-size:12px" id="cr-monthly">—</span>
       </div>
     </div>
     <div class="grid2">
       <div class="panel">
-        <h3>Transaction history</h3>
+        <h3 data-i18n="Transaction history">Transaction history</h3>
         <table class="log-tbl" style="width:100%;border-collapse:collapse">
-          <thead><tr><th style="text-align:left">Time</th><th style="text-align:left">Item</th><th style="text-align:left">Change</th><th style="text-align:left">Balance</th></tr></thead>
-          <tbody id="creditLog"><tr><td colspan="4" class="muted">Loading…</td></tr></tbody>
+          <thead><tr><th style="text-align:left" data-i18n="Time">Time</th><th style="text-align:left" data-i18n="Item">Item</th><th style="text-align:left" data-i18n="Change">Change</th><th style="text-align:left" data-i18n="Balance">Balance</th></tr></thead>
+          <tbody id="creditLog"><tr><td colspan="4" class="muted" data-i18n="Loading…">Loading…</td></tr></tbody>
         </table>
       </div>
       <div class="panel">
-        <h3>Top up credits</h3>
+        <h3 data-i18n="Top up credits">Top up credits</h3>
         <div class="plan" onclick="checkout('starter')">
-          <div><div class="amt">$9</div><div class="pts">100 credits · $0.09 / credit</div><div class="tagline">Starter · unlock 100 contacts</div></div>
-          <button class="buy">Buy</button>
+          <div><div class="amt">$9</div><div class="pts" data-i18n="100 credits · $0.09 / credit">100 credits · $0.09 / credit</div><div class="tagline" data-i18n="Starter · unlock 100 contacts">Starter · unlock 100 contacts</div></div>
+          <button class="buy" data-i18n="Buy">Buy</button>
         </div>
         <div class="plan hot" onclick="checkout('growth')">
-          <div><div class="amt">$29</div><div class="pts">400 credits · $0.073 / credit</div><div class="tagline">Growth · most popular</div></div>
-          <button class="buy">Buy</button>
+          <div><div class="amt">$29</div><div class="pts" data-i18n="400 credits · $0.073 / credit">400 credits · $0.073 / credit</div><div class="tagline" data-i18n="Growth · most popular">Growth · most popular</div></div>
+          <button class="buy" data-i18n="Buy">Buy</button>
         </div>
         <div class="plan" onclick="checkout('scale')">
-          <div><div class="amt">$59</div><div class="pts">800 credits · $0.074 / credit</div><div class="tagline">Scale · teams</div></div>
-          <button class="buy">Buy</button>
+          <div><div class="amt">$59</div><div class="pts" data-i18n="800 credits · $0.074 / credit">800 credits · $0.074 / credit</div><div class="tagline" data-i18n="Scale · teams">Scale · teams</div></div>
+          <button class="buy" data-i18n="Buy">Buy</button>
         </div>
         <div style="margin-top:14px">
-          <div class="rules">
+          <div class="rules" data-i18n-html="rules">
             · Each worker mines up to <b>100</b> new leads per batch when credits are available<br>
             · First <b>10</b> contact unlocks are <b>free</b>; after that each contact costs <b>1</b> credit (unlock once, keep forever)<br>
             · Hiring a worker costs <b>10</b> credits; each scan costs <b>10</b> credits<br>
@@ -450,7 +450,7 @@ select:disabled{opacity:.55;cursor:not-allowed}
   </section>
 
   <section class="page" id="page-sources">
-    <div class="hero"><div><h1>Public data sources</h1><p>Four free, keyless overseas sources. One Cron Trigger per source keeps every job inside the Workers free CPU budget.</p></div></div>
+    <div class="hero"><div><h1 data-i18n="Public data sources">Public data sources</h1><p data-i18n="Four free, keyless overseas sources. One Cron Trigger per source keeps every job inside the Workers free CPU budget.">Four free, keyless overseas sources. One Cron Trigger per source keeps every job inside the Workers free CPU budget.</p></div></div>
     <div class="list" id="sources"></div>
   </section>
 </main>
@@ -577,7 +577,97 @@ const I18N = { zh: {
   "Password must be at least 8 characters": "密码至少 8 位",
   "Enter the 6-digit code sent to your email": "请输入邮件里的 6 位验证码",
   "Mined by your worker — only you can unlock it": "你的数字员工挖到的 · 只有你能解锁",
-  "Mined by another user's worker — locked for you": "其他用户的数字员工挖到的 · 你暂时不能解锁"
+  "Mined by another user's worker — locked for you": "其他用户的数字员工挖到的 · 你暂时不能解锁",
+
+  "Every contact you have unlocked. Unlock once, keep forever — reopen, copy or export them any time without spending credits again.": "你解锁过的每一条联系方式。解锁一次永久保留，随时重开、复制、导出，不再扣额度。",
+  "Fields are the institutional set only: a role mailbox, a switchboard number or an official website, each with its source link. Export CSV writes the same columns (company, country, region, signal, classification, source, source URL, contact type, contact value, unlocked date) and contains no personal contact data.": "字段只有机构级联系信息：职能邮箱、总机电话或官方网站，每条都附来源链接。导出的 CSV 列与页面一致（公司、国家、地区、信号、类型、来源、来源链接、联系方式类型、联系方式、解锁日期），不含任何个人联系方式。",
+  "Unlocked leads": "已解锁线索",
+  "kept forever": "永久保留",
+  "Free unlocks used": "免费解锁已用",
+  "first 10 contacts are free": "前 10 条免费",
+  "Contacts saved": "已存联系方式",
+  "role email · office phone · website": "职能邮箱 · 总机电话 · 官网",
+  "Search by company, country or signal…": "搜索公司、国家或信号…",
+  "Filter by stage": "按阶段筛选",
+  "All stages": "全部阶段",
+  "Export CSV": "导出 CSV",
+  "Refresh": "刷新",
+  "Sign in to see your unlocked contacts.": "登录后查看你已解锁的联系方式。",
+  "No unlocked contacts yet": "还没有解锁的联系方式",
+  "svEmpty": "在线索工作台打开任意一条线索，点 <b>解锁</b> —— 前 10 条免费。解锁后会永久出现在这里。",
+  "Browse leads": "去看线索",
+  "Contacts": "联系方式",
+  "Unlocked": "解锁时间",
+  "No public contact": "无公开联系方式",
+  "+{n} more": "另有 {n} 条",
+  "Open →": "打开 →",
+  "Click to copy": "点击复制",
+  "Copied: {v}": "已复制：{v}",
+  "Nothing to export yet": "还没有可导出的内容",
+  "Exported {n} leads": "已导出 {n} 条线索",
+
+  "Digital workers": "数字员工",
+  "Hire a worker for your target market, then let it mine the shared global lead pool.": "为你的目标市场雇一个数字员工，让它去全球共享线索池里挖线索。",
+  "Hire a digital worker": "雇一个数字员工",
+  "· 10 credits each": "· 每个 10 额度",
+  "Worker name / target description": "员工名称 / 目标描述",
+  "e.g. Beverage importers in Europe": "例如：欧洲的饮料进口商",
+  "Keywords (comma separated)": "关键词（英文逗号分隔）",
+  "Countries (comma separated codes)": "国家（三字码，英文逗号分隔）",
+  "Hire worker · 10 credits": "雇佣员工 · 10 额度",
+  "Sign in to view and manage your digital workers.": "登录后查看和管理你的数字员工。",
+  "Sign in →": "去登录 →",
+  "{n} leads mined · status {s}": "已挖 {n} 条 · 状态 {s}",
+  "See the leads this worker mined": "查看这个员工挖到的线索",
+  "View leads": "看线索",
+  "Mine · 10 cr": "挖一轮 · 10 额度",
+  "Fire": "解雇",
+  "No workers yet. Hire your first one with the form above — set its keywords and target countries to mine the shared lead pool.": "还没有数字员工。用上面的表单雇第一个，设好关键词和目标国家，它就会去共享线索池挖线索。",
+  "Worker hired · {p} credits left": "员工已上岗 · 剩余 {p} 额度",
+  "Worker removed": "员工已解雇",
+  "Enter a worker name / target": "请填写员工名称 / 目标",
+  "{n} new leads assigned · {p} credits left": "新分配 {n} 条线索 · 剩余 {p} 额度",
+  "No active workers": "没有运行中的员工",
+  "Scanning {s}…": "正在扫描 {s}…",
+  "{s}: {f} fetched, {n} new": "{s}：抓取 {f} 条，新增 {n} 条",
+  "Scan failed: {m}": "扫描失败：{m}",
+
+  "Balance, consumption rules, transaction history and top-up.": "余额、消耗规则、流水记录和充值。",
+  "credits available": "可用额度",
+  "● Active": "● 正常",
+  "● Paused · top up to resume": "● 已暂停 · 充值后恢复",
+  "{n} credits / scan cycle": "每轮扫描消耗 {n} 额度",
+  "Transaction history": "交易记录",
+  "Time": "时间",
+  "Item": "项目",
+  "Change": "变动",
+  "Balance": "余额",
+  "Top up credits": "充值额度",
+  "100 credits · $0.09 / credit": "100 额度 · $0.09 / 条",
+  "Starter · unlock 100 contacts": "入门版 · 可解锁 100 条联系方式",
+  "Buy": "购买",
+  "400 credits · $0.073 / credit": "400 额度 · $0.073 / 条",
+  "Growth · most popular": "成长版 · 最受欢迎",
+  "800 credits · $0.074 / credit": "800 额度 · $0.074 / 条",
+  "Scale · teams": "规模版 · 适合团队",
+  "rules": "· 额度充足时，每个员工每轮最多挖 <b>100</b> 条新线索<br>· 前 <b>10</b> 次解锁联系方式<b>免费</b>，之后每条 <b>1</b> 额度（解锁一次，永久保留）<br>· 雇佣员工 <b>10</b> 额度，每轮扫描 <b>10</b> 额度<br>· 额度用完后员工自动暂停，充值即恢复",
+  "No transactions yet": "还没有交易记录",
+  "Loading…": "加载中…",
+  "Checkout unavailable: {m}": "暂时无法结账：{m}",
+  "Payment received — credits will appear once confirmed": "支付已收到 —— 确认后额度自动到账",
+
+  "Public data sources": "公开数据源",
+  "Four free, keyless overseas sources. One Cron Trigger per source keeps every job inside the Workers free CPU budget.": "四个免费、免密钥的海外数据源。每个源一个 Cron Trigger，所有任务都控制在 Workers 免费 CPU 额度内。",
+  "EU TED · public procurement": "EU TED · 公开采购",
+  "Greenhouse · career pages": "Greenhouse · 招聘页",
+  "RemoteOK · job board": "RemoteOK · 招聘板",
+  "Ashby · career pages": "Ashby · 招聘页",
+  "Last run {t} · {f} fetched · {a} new": "上次运行 {t} · 抓取 {f} 条 · 新增 {a} 条",
+  "Not run yet": "尚未运行",
+  "Run now": "立即运行",
+  "All · {n}": "全部 · {n}",
+  "Showing leads mined by {n}": "正在查看 {n} 挖到的线索",
+  "Clear filter ×": "取消筛选 ×"
 }, err: {
   "Insufficient credits": "额度不足，去「额度」页充值",
   "invalid email or password": "邮箱或密码不正确",
@@ -591,7 +681,9 @@ const I18N = { zh: {
   "No verification code. Request one first.": "请先获取验证码",
   "Email service is not configured": "邮件服务暂未配置",
   "Please sign in to continue": "请先登录",
-  "not authenticated": "请先登录"
+  "not authenticated": "请先登录",
+  "no checkout URL returned": "服务端没有返回支付链接",
+  "worker not found": "找不到这个数字员工"
 } };
 
 let LANG = (function(){
@@ -620,7 +712,12 @@ function errText(m){
 function applyI18n(root){
   const r = root || document;
   r.querySelectorAll('[data-i18n]').forEach(function(el){ el.textContent = t(el.getAttribute('data-i18n')); });
+  r.querySelectorAll('[data-i18n-html]').forEach(function(el){
+    var k = el.getAttribute('data-i18n-html');
+    if(LANG === 'zh' && I18N.zh[k] != null) el.innerHTML = I18N.zh[k];
+  });
   r.querySelectorAll('[data-i18n-ph]').forEach(function(el){ el.setAttribute('placeholder', t(el.getAttribute('data-i18n-ph'))); });
+  r.querySelectorAll('[data-i18n-aria]').forEach(function(el){ el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria'))); });
 }
 function syncLangChrome(){
   document.documentElement.lang = LANG === 'zh' ? 'zh-CN' : 'en';
@@ -854,8 +951,8 @@ function renderAgentFilter(){
   const bar=$('agent-filter-bar');
   if(!AGENT_FILTER){ bar.style.display='none'; bar.innerHTML=''; return; }
   bar.style.display='flex';
-  bar.innerHTML=`🤖 Showing leads mined by <b>${esc(AGENT_FILTER.name)}</b>
-    <button class="btn small" onclick="clearAgentFilter()">Clear filter ×</button>`;
+  bar.innerHTML=`🤖 ${t('Showing leads mined by {n}',{n:'<b>'+esc(AGENT_FILTER.name)+'</b>'})}
+    <button class="btn small" onclick="clearAgentFilter()">${t('Clear filter ×')}</button>`;
 }
 function viewAgentLeads(id,name){
   AGENT_FILTER={id, name};
@@ -1105,13 +1202,13 @@ function lockBodyScroll(lock){
 }
 
 async function scan(source){
-  toast('Scanning '+source+'…');
+  toast(t('Scanning {s}…',{s:source}));
   try{
     const r = await api('/api/scan?source='+source+'&limit=40',{method:'POST'});
-    toast(`${source}: ${r.fetched} fetched, ${r.added} new`);
+    toast(t('{s}: {f} fetched, {n} new',{s:source,f:r.fetched,n:r.added}));
     LEAD_PAGE=1;
     await Promise.all([loadStats(),loadLeads()]);
-  }catch(e){ toast('Scan failed: '+e.message); }
+  }catch(e){ toast(t('Scan failed: {m}',{m:errText(e.message)})); }
 }
 
 // Render a worker's config as readable chips instead of raw JSON.
@@ -1131,7 +1228,7 @@ function agentProfileHtml(profile){
 
 async function loadAgents(){
   if(!USER){
-    $('agents').innerHTML='<div class="empty">Sign in to view and manage your digital workers. <a class="link" onclick="openAuth(\'login\')">Sign in →</a></div>';
+    $('agents').innerHTML='<div class="empty">'+t('Sign in to view and manage your digital workers.')+' <a class="link" onclick="openAuth(\'login\')">'+t('Sign in →')+'</a></div>';
     return;
   }
   try{
@@ -1139,42 +1236,42 @@ async function loadAgents(){
     AGENTS = d.agents||[];
     $('agents').innerHTML = AGENTS.map(a=>`<div class="item">
       <div class="grow"><h3>${esc(a.name)}</h3>
-        <div class="sub">${esc(a.lead_count||0)} leads mined · status ${esc(a.status)}</div>
+        <div class="sub">${t('{n} leads mined · status {s}',{n:esc(a.lead_count||0),s:esc(a.status)})}</div>
         ${agentProfileHtml(a.profile)}
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
-        <button class="btn small" onclick="viewAgentLeads(${a.id},'${esc(a.name).replace(/'/g,"\\'")}')" title="See the leads this worker mined">View leads</button>
-        <button class="btn primary small" onclick="mine(${a.id})">Mine · 10 cr</button>
-        ${a.id!==1?`<button class="btn small" onclick="fire(${a.id})">Fire</button>`:''}
+        <button class="btn small" onclick="viewAgentLeads(${a.id},'${esc(a.name).replace(/'/g,"\\'")}')" title="${t('See the leads this worker mined')}">${t('View leads')}</button>
+        <button class="btn primary small" onclick="mine(${a.id})">${t('Mine · 10 cr')}</button>
+        ${a.id!==1?`<button class="btn small" onclick="fire(${a.id})">${t('Fire')}</button>`:''}
       </div>
-    </div>`).join('')||'<div class="empty">No workers yet. Hire your first one with the form above — set its keywords and target countries to mine the shared lead pool.</div>';
+    </div>`).join('')||'<div class="empty">'+t('No workers yet. Hire your first one with the form above — set its keywords and target countries to mine the shared lead pool.')+'</div>';
   }catch(e){ toast(e.message); }
 }
 async function mine(id){
   if(!requireAuth()) return;
   try{
     const r=await api('/api/agents/'+id+'/mine',{method:'POST'});
-    toast(r.added+' new leads assigned · '+(r.points??'?')+' credits left');
+    toast(t('{n} new leads assigned · {p} credits left',{n:r.added,p:r.points??'?'}));
     await Promise.all([loadAgents(),loadAccount(),loadLeads()]);
   }catch(e){ toast(e.message); if(e.message.indexOf('Insufficient')>=0) go('credits'); }
 }
 async function hire(){
   if(!requireAuth()) return;
   const name=$('hire-name').value.trim();
-  if(!name){ toast('Enter a worker name / target'); return; }
+  if(!name){ toast(t('Enter a worker name / target')); return; }
   const kw=$('hire-kw').value.split(',').map(s=>s.trim()).filter(Boolean);
   const ct=$('hire-ct').value.split(',').map(s=>s.trim().toUpperCase()).filter(Boolean);
   try{
     const r=await api('/api/agents',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({name,keywords:kw,countries:ct})});
-    toast('Worker hired · '+(r.points??'?')+' credits left');
+    toast(t('Worker hired · {p} credits left',{p:r.points??'?'}));
     $('hire-name').value=''; $('hire-kw').value=''; $('hire-ct').value='';
     await Promise.all([loadAgents(),loadAccount()]);
   }catch(e){ toast(e.message); if(e.message.indexOf('Insufficient')>=0) go('credits'); }
 }
 async function fire(id){
   if(!requireAuth()) return;
-  try{ await api('/api/agents/'+id,{method:'DELETE'}); toast('Worker removed'); await Promise.all([loadAgents(),loadAccount()]); }
+  try{ await api('/api/agents/'+id,{method:'DELETE'}); toast(t('Worker removed')); await Promise.all([loadAgents(),loadAccount()]); }
   catch(e){ toast(e.message); }
 }
 
@@ -1184,8 +1281,8 @@ async function loadAccount(){
     $('cr-points').textContent = ACCOUNT.points;
     const st=$('cr-status');
     st.className = 'bal-status ' + (ACCOUNT.paused?'pause':'ok');
-    st.textContent = ACCOUNT.paused ? '● Paused · top up to resume' : '● Active';
-    $('cr-monthly').textContent = ACCOUNT.dailyCost ? ACCOUNT.dailyCost+' credits / scan cycle' : 'No active workers';
+    st.textContent = ACCOUNT.paused ? t('● Paused · top up to resume') : t('● Active');
+    $('cr-monthly').textContent = ACCOUNT.dailyCost ? t('{n} credits / scan cycle',{n:ACCOUNT.dailyCost}) : t('No active workers');
     renderCreditLog();
     renderRows();
   }catch(e){ /* keep UI quiet on load */ }
@@ -1198,7 +1295,7 @@ function renderCreditLog(){
       <td>${esc(r.title)}</td>
       <td class="${plus?'delta-plus':'delta-minus'}">${esc(r.delta)}</td>
       <td>${esc(r.balance)}</td></tr>`;
-  }).join('') : '<tr><td colspan="4" class="muted">No transactions yet</td></tr>';
+  }).join('') : '<tr><td colspan="4" class="muted">'+t('No transactions yet')+'</td></tr>';
 }
 async function checkout(plan){
   if(!requireAuth()) return;
@@ -1208,7 +1305,7 @@ async function checkout(plan){
       body:JSON.stringify({plan,credits:pack})});
     if(!r.checkoutUrl) throw new Error('no checkout URL returned');
     window.location.href = r.checkoutUrl;
-  }catch(e){ toast('Checkout unavailable: '+e.message); }
+  }catch(e){ toast(t('Checkout unavailable: {m}',{m:errText(e.message)})); }
 }
 const PAGES = ['leads','saved','agents','credits','sources'];
 function pageFromUrl(){ return (location.hash||'').replace(/^#/,'') || 'leads'; }
@@ -1241,7 +1338,7 @@ let SAVED = [], SAVED_USED = 0, SAVED_FREE = 10, SAVED_COUNTS = {}, SAVED_STAGE 
 
 async function loadSaved(){
   if(!USER){
-    $('sv-rows').innerHTML = '<tr><td colspan="7" class="empty">Sign in to see your unlocked contacts.</td></tr>';
+    $('sv-rows').innerHTML = '<tr><td colspan="7" class="empty">'+t('Sign in to see your unlocked contacts.')+'</td></tr>';
     $('sv-empty').style.display='none';
     return;
   }
@@ -1276,8 +1373,8 @@ function renderSaved(){
   $('sv-funnel').innerHTML = stages.map(st=>{
     const n = cnt[st] || 0;
     const on = SAVED_STAGE === st ? ' on' : '';
-    return `<button class="fchip${on}" data-st="${st}" onclick="setSavedStage('${st}')"><b>${n}</b><span>${st}</span></button>`;
-  }).join('') + `<button class="fchip clear${SAVED_STAGE===''?' on':''}" onclick="setSavedStage('')">All · ${SAVED.length}</button>`;
+    return `<button class="fchip${on}" data-st="${st}" onclick="setSavedStage('${st}')"><b>${n}</b><span>${t(st)}</span></button>`;
+  }).join('') + `<button class="fchip clear${SAVED_STAGE===''?' on':''}" onclick="setSavedStage('')">${t('All · {n}',{n:SAVED.length})}</button>`;
   const total = SAVED.reduce((n,x)=>n+publicContacts(x.contacts).length,0);
   $('sv-total').textContent = SAVED.length;
   $('sv-free').textContent = Math.min(SAVED_USED, SAVED_FREE)+' / '+SAVED_FREE;
@@ -1298,18 +1395,18 @@ function renderSaved(){
       const isWeb = /Website|LinkedIn|Profile|Site/i.test(c.type||'') || /^https?:\/\//i.test(raw);
       const val = isWeb
         ? `<a class="ext" href="${esc(raw)}" target="_blank" rel="noopener" title="${esc(raw)}">${esc(prettyHost(raw))}</a>`
-        : `<span class="ct-val" data-ct="${esc(c.value)}" onclick="event.stopPropagation();copyCt(this.dataset.ct)" title="Click to copy">${esc(String(c.value).slice(0,34))}</span>`;
-      return `<div class="ct"><span class="type">${esc(c.type||'—')}</span><span class="val">${val}</span></div>`;
-    }).join('') || '<span class="muted">No public contact</span>';
-    const more = pc.length>3 ? `<div class="muted" style="font-size:11.5px">+${pc.length-3} more</div>` : '';
+        : `<span class="ct-val" data-ct="${esc(c.value)}" onclick="event.stopPropagation();copyCt(this.dataset.ct)" title="${t('Click to copy')}">${esc(String(c.value).slice(0,34))}</span>`;
+      return `<div class="ct"><span class="type">${esc(ctLabel(c.type)||'—')}</span><span class="val">${val}</span></div>`;
+    }).join('') || '<span class="muted">'+t('No public contact')+'</span>';
+    const more = pc.length>3 ? `<div class="muted" style="font-size:11.5px">${t('+{n} more',{n:pc.length-3})}</div>` : '';
     return `<tr onclick="openLead(${x.id})">
       <td data-label="Company"><b>${esc(x.co)}</b><div class="sub">${esc((x.snippet||'').slice(0,72))}${(x.snippet||'').length>72?'…':''}</div></td>
       <td data-label="Location">${esc([countryName(x.country),regExtra(x)].filter(Boolean).join(' · ')||'—')}</td>
       <td data-label="Contacts">${ct}${more}</td>
-      <td data-label="Type"><span class="cls ${esc(x.classification||'neutral')}">${esc(x.classification||'neutral')}</span></td>
-      <td data-label="Stage"><select class="stage-sel" onclick="event.stopPropagation()" onchange="event.stopPropagation();saveStage(${x.id},this.value)">${["New","Contacted","Qualified","Won"].map(v=>`<option value="${v}" ${(x.stage||"New")===v?"selected":""}>${v}</option>`).join("")}</select></td>
+      <td data-label="Type"><span class="cls ${esc(x.classification||'neutral')}">${esc(clLabel(x.classification||'neutral'))}</span></td>
+      <td data-label="Stage"><select class="stage-sel" onclick="event.stopPropagation()" onchange="event.stopPropagation();saveStage(${x.id},this.value)">${["New","Contacted","Qualified","Won"].map(v=>`<option value="${v}" ${(x.stage||"New")===v?"selected":""}>${t(v)}</option>`).join("")}</select></td>
       <td data-label="Unlocked"><span class="muted">${esc(String(x.unlocked_at||'').slice(0,10))}</span></td>
-      <td class="row-act"><span class="link">Open →</span></td>
+      <td class="row-act"><span class="link">${t('Open →')}</span></td>
     </tr>`;
   }).join('');
 }
@@ -1330,20 +1427,23 @@ function prettyHost(u){
 }
 
 function copyCt(v){
-  const t=String(v);
-  if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(()=>toast('Copied: '+t)); }
-  else { const i=document.createElement('textarea'); i.value=t; document.body.appendChild(i); i.select(); document.execCommand('copy'); i.remove(); toast('Copied: '+t); }
+  const txt=String(v);
+  const done=function(){ toast(t('Copied: {v}',{v:txt})); };
+  if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(done); }
+  else { const i=document.createElement('textarea'); i.value=txt; document.body.appendChild(i); i.select(); document.execCommand('copy'); i.remove(); done(); }
 }
 
 function exportSaved(){
-  if(!SAVED.length){ toast('Nothing to export yet'); return; }
-  const head = ['Company','Country','Region','Signal','Type','Source','URL','Contact type','Contact value','Unlocked at'];
+  if(!SAVED.length){ toast(t('Nothing to export yet')); return; }
+  const head = LANG === 'zh'
+    ? ['公司','国家','地区','信号','类型','来源','来源链接','联系方式类型','联系方式','解锁时间']
+    : ['Company','Country','Region','Signal','Type','Source','URL','Contact type','Contact value','Unlocked at'];
   const lines = [head.join(',')];
   SAVED.forEach(x=>{
     const pc = publicContacts(x.contacts);
     const cs = pc.length ? pc : [{type:'',value:''}];
     cs.forEach(c=>{
-      lines.push([x.co,x.country||'',x.region||'',x.signal||'',x.classification||'',x.source_name||'',x.intent_url||'',c.type||'',c.value||'',x.unlocked_at||'']
+      lines.push([x.co,countryName(x.country),x.region||'',sigLabel(x.signal)||'',LANG==='zh'?clLabel(x.classification||''):(x.classification||''),x.source_name||'',x.intent_url||'',ctLabel(c.type)||'',c.value||'',x.unlocked_at||'']
         .map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(','));
     });
   });
@@ -1352,18 +1452,18 @@ function exportSaved(){
   a.href = URL.createObjectURL(blob);
   a.download = 'leadsai-contacts-'+new Date().toISOString().slice(0,10)+'.csv';
   document.body.appendChild(a); a.click(); a.remove();
-  toast('Exported '+SAVED.length+' leads');
+  toast(t('Exported {n} leads',{n:SAVED.length}));
 }
 
 async function loadSources(){
   try{
     const d = await api('/api/sources');
-    const labels={ted:'EU TED · public procurement',greenhouse:'Greenhouse · career pages',remoteok:'RemoteOK · job board',ashby:'Ashby · career pages'};
+    const labels={ted:t('EU TED · public procurement'),greenhouse:t('Greenhouse · career pages'),remoteok:t('RemoteOK · job board'),ashby:t('Ashby · career pages')};
     $('sources').innerHTML = d.sources.map(s=>`<div class="item">
       <div class="grow"><h3>${esc(s.source)} <span class="muted" style="font-size:12px;font-weight:500">${esc(labels[s.source]||'')}</span></h3>
-        <div class="sub">${s.last?`Last run ${esc(s.last.at)} · ${s.last.fetched} fetched · ${s.last.added} new${s.last.note?' · '+esc(s.last.note):''}`:'Not run yet'}</div>
+        <div class="sub">${s.last?t('Last run {t} · {f} fetched · {a} new',{t:esc(s.last.at),f:s.last.fetched,a:s.last.added})+(s.last.note?' · '+esc(s.last.note):''):t('Not run yet')}</div>
       </div>
-      <button class="btn small" onclick="scan('${s.source}');loadSources()">Run now</button>
+      <button class="btn small" onclick="scan('${s.source}');loadSources()">${t('Run now')}</button>
     </div>`).join('');
   }catch(e){ toast(e.message); }
 }
@@ -1380,7 +1480,7 @@ $('cls').onchange=()=>{ LEAD_PAGE=1; loadLeads(); };
 // Payment return: show a success hint and refresh balance (webhook credits server-side).
 try{
   if(new URLSearchParams(location.search).get('paid')==='1'){
-    setTimeout(()=>toast('Payment received — credits will appear once confirmed'),400);
+    setTimeout(()=>toast(t('Payment received — credits will appear once confirmed')),400);
   }
 }catch(e){}
 
