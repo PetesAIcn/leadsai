@@ -280,10 +280,13 @@ export async function grabFrRegistry(db, { limit = 20 } = {}) {
 
   const url = `${FR_API}?activite_principale=${encodeURIComponent(naf.code)}&page=${page}&per_page=${FR_PER_PAGE}`;
   let data = null;
-  try {
-    data = await fetchJson(url, { headers: { 'user-agent': 'LeadsAI/1.0 (ai@leadsai.cc)' } }, 18000);
-  } catch { data = null; }
-  if (!data) return { leads: [], raw: 0, note: `${naf.code} p${page} unavailable` };
+  let err = '';
+  for (let attempt = 0; attempt < 2 && !data; attempt++) {
+    try {
+      data = await fetchJson(url, { headers: { 'user-agent': 'LeadsAI/1.0 (ai@leadsai.cc)' } }, 20000);
+    } catch (e) { err = String(e?.message || e).slice(0, 80); }
+  }
+  if (!data) return { leads: [], raw: 0, note: `${naf.code} p${page} unavailable: ${err}` };
 
   const leads = [];
   for (const r of data.results || []) {
