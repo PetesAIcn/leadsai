@@ -348,7 +348,7 @@ select:disabled{opacity:.55;cursor:not-allowed}
       </div>
     </div>
     <table class="lead-table">
-      <thead><tr><th data-i18n="Company">Company</th><th data-i18n="Location">Location</th><th data-i18n="Signal">Signal</th><th data-i18n="Type">Type</th><th data-i18n="Contact">Contact</th><th data-i18n="Source">Source</th><th data-i18n="Date">Date</th><th></th></tr></thead>
+      <thead><tr><th data-i18n="Company">Company</th><th data-i18n="Location">Country</th><th data-i18n="Signal">Signal</th><th data-i18n="Type">Type</th><th data-i18n="Contact">Contact</th><th data-i18n="Source">Source</th><th data-i18n="Date">Date</th><th></th></tr></thead>
       <tbody id="rows"><tr><td colspan="8" class="empty">Loading leads…</td></tr></tbody>
     </table>
     <div class="pager" id="pager">
@@ -516,7 +516,7 @@ const I18N = { zh: {
   "Hiring signal": "招聘信号",
   "Neutral": "中性",
   "Company": "公司",
-  "Location": "地区",
+  "Location": "国家",
   "Signal": "信号",
   "Type": "类型",
   "Contact": "联系方式",
@@ -631,6 +631,25 @@ const CT_ZH = { email: '邮箱', phone: '电话', website: '官网' };
 function ctLabel(v){
   const k = String(v || '').toLowerCase();
   return LANG === 'zh' ? (CT_ZH[k] || v) : v;
+}
+const A3A2 = {AUT:'AT',BEL:'BE',BGR:'BG',HRV:'HR',CYP:'CY',CZE:'CZ',DNK:'DK',EST:'EE',FIN:'FI',FRA:'FR',DEU:'DE',GRC:'GR',HUN:'HU',IRL:'IE',ITA:'IT',LVA:'LV',LTU:'LT',LUX:'LU',MLT:'MT',NLD:'NL',POL:'PL',PRT:'PT',ROU:'RO',SVK:'SK',SVN:'SI',ESP:'ES',SWE:'SE',GBR:'GB',NOR:'NO',CHE:'CH',ISL:'IS',LIE:'LI',TUR:'TR',SRB:'RS',UKR:'UA',MDA:'MD',MKD:'MK',ALB:'AL',BIH:'BA',MNE:'ME',RUS:'RU',USA:'US',CAN:'CA',AUS:'AU',NZL:'NZ',JPN:'JP',KOR:'KR',CHN:'CN',IND:'IN',SGP:'SG',ARE:'AE',SAU:'SA',ISR:'IL',ZAF:'ZA',BRA:'BR',MEX:'MX',TWN:'TW',HKG:'HK',MAC:'MO',KWT:'KW',QAT:'QA',EGY:'EG',MAR:'MA',NGA:'NG',KEN:'KE',ARG:'AR',CHL:'CL',COL:'CO',PER:'PE',THA:'TH',VNM:'VN',MYS:'MY',IDN:'ID',PHL:'PH',PAK:'PK',BGD:'BD',LKA:'LK'};
+let _dn=null,_dnLang='';
+function countryName(code){
+  if(!code) return '';
+  if(!_dn || _dnLang!==LANG){
+    try{ _dn=new Intl.DisplayNames([LANG==='zh'?'zh-CN':'en'],{type:'region'}); }catch(e){ _dn=null; }
+    _dnLang=LANG;
+  }
+  const c=String(code).trim().toUpperCase();
+  const a2 = c.length===2 ? c : A3A2[c];
+  if(a2 && _dn){ try{ return _dn.of(a2) || code; }catch(e){} }
+  return code;
+}
+function regExtra(x){
+  const rg=(x.region||'').trim(), c=(x.country||'').trim();
+  if(!rg) return '';
+  if(c && rg.toUpperCase()===c.toUpperCase()) return '';
+  return rg.length>26 ? rg.slice(0,26) : rg;
 }
 const SIG_ZH = { 'public procurement notice': '公开采购公告' };
 function sigLabel(v){
@@ -960,7 +979,7 @@ function renderRows(){
     const badge = exclusiveBadge(x);
     return `<tr data-lead="${x.id}" onclick="openLead(${x.id})">
       <td data-label="Company"><div class="co" title="${esc(x.co)}">${esc(x.co)}</div><div class="sub">${esc(x.source_name)}${badge?' · '+badge:''}</div></td>
-      <td data-label="Location"><div>${esc(x.country||'—')}</div><div class="sub" title="${esc(x.region)}">${esc((x.region||'').slice(0,26))}</div></td>
+      <td data-label="Location"><div>${esc(countryName(x.country)||'—')}</div>${regExtra(x)?`<div class="sub" title="${esc(x.region)}">${esc(regExtra(x))}</div>`:''}</td>
       <td data-label="Signal"><div style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(sigLabel(x.signal))}">${esc(sigLabel(x.signal))}</div></td>
       <td data-label="Type"><span class="tag ${cls}">${clLabel(cls)}</span></td>
       <td data-label="Contact">${contactCell}</td>
@@ -1030,7 +1049,7 @@ async function openLead(id){
       <div class="muted">${esc(sigLabel(x.signal))} · ${esc(x.date)}</div>
       <div style="margin-top:12px"><span class="tag ${x.classification}">${esc(clLabel(x.classification))}</span> <span class="tag">${esc(x.source_name)}</span>${blocked?' <span class="badge-excl other">'+t('Reserved · {n}d',{n:x.otherDaysLeft})+'</span>':''}</div>
       <div class="sec"><h3>${t('Profile')}</h3>
-        <div class="kv"><span class="k">${t('Location')}</span><b>${esc(x.country||'—')} ${esc(x.region||'')}</b></div>
+        <div class="kv"><span class="k">${t('Location')}</span><b>${esc(countryName(x.country)||'—')}${regExtra(x)?' · '+esc(regExtra(x)):''}</b></div>
         <div class="kv"><span class="k">${t('Score')}</span><b>${x.score??70}</b></div>
         <div class="kv"><span class="k">${t('Stage')}</span>
           <select onchange="saveStage(${id},this.value)">
@@ -1284,7 +1303,7 @@ function renderSaved(){
     const more = pc.length>3 ? `<div class="muted" style="font-size:11.5px">+${pc.length-3} more</div>` : '';
     return `<tr onclick="openLead(${x.id})">
       <td data-label="Company"><b>${esc(x.co)}</b><div class="sub">${esc((x.snippet||'').slice(0,72))}${(x.snippet||'').length>72?'…':''}</div></td>
-      <td data-label="Location">${esc([x.country,x.region].filter(Boolean).join(' · ')||'—')}</td>
+      <td data-label="Location">${esc([countryName(x.country),regExtra(x)].filter(Boolean).join(' · ')||'—')}</td>
       <td data-label="Contacts">${ct}${more}</td>
       <td data-label="Type"><span class="cls ${esc(x.classification||'neutral')}">${esc(x.classification||'neutral')}</span></td>
       <td data-label="Stage"><select class="stage-sel" onclick="event.stopPropagation()" onchange="event.stopPropagation();saveStage(${x.id},this.value)">${["New","Contacted","Qualified","Won"].map(v=>`<option value="${v}" ${(x.stage||"New")===v?"selected":""}>${v}</option>`).join("")}</select></td>
